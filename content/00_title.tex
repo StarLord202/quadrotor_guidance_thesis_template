@@ -1,0 +1,25 @@
+% Editable front page, designed using the source title-page layout as a guide.
+\newgeometry{margin=30mm}
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+\IfFileExists{figures/university_logo.pdf}{\includegraphics[height=26mm]{figures/university_logo.pdf}\\[5mm]}{%
+  \IfFileExists{figures/university_logo.png}{\includegraphics[height=26mm]{figures/university_logo.png}\\[5mm]}{}}
+{\large \ThesisUniversity}\\[2mm]
+{\normalsize \ThesisFaculty}\\[3mm]
+\rule{\textwidth}{0.4pt}\\[8mm]
+{\normalsize \ThesisProgram}\\[10mm]
+{\Large \ThesisReportType}\\[13mm]
+{\LARGE\bfseries \ThesisTitle\par}
+\vfill
+{\large \ThesisAuthor}\\[10mm]
+\begin{tabular}{@{}ll@{}}
+Supervisor: & \ThesisSupervisor\\[3mm]
+Second supervisor: & \ThesisSecondSupervisor
+\end{tabular}
+\vfill
+{\normalsize \ThesisCity\ -- \ThesisYear}\\[2mm]
+{\small \ThesisSubmissionDate}
+\end{center}
+\end{titlepage}
+\restoregeometry

@@ -1,0 +1,644 @@
+% ============================================================================
+% CHAPTER 3 -- QUADROTOR MATHEMATICAL MODEL
+% Draft based on the author's supplied configuration, Simulink methodology,
+% rotor models, CFD experiment description, and coordinate-frame conventions.
+%
+% WHAT TO FILL IN LATER:
+%   * Vehicle dimensions, mass, centre of gravity, inertia, rotor lever arms.
+%   * Full 6-DOF equations and individual direction-cosine matrices.
+%   * CFD mesh/domain, force/moment values, coefficient estimates and plots.
+%   * Actual Simulink schematics, settings, quantitative comparison results.
+%
+% The numeric and equation placeholders are intentional. Do NOT interpret
+% an unmeasured aerodynamic derivative as physically equal to zero.
+% ============================================================================
+
+\chapter{Quadrotor Mathematical Model}\label{chap:model}
+
+This chapter describes the development of the nonlinear mathematical model of
+an X-configuration quadrotor used in the subsequent flight-control and guidance
+simulations. The modeling procedure combines vehicle mass and geometric
+properties, an rotor propulsion model with characteristics obtained using APC prop data, aerodynamic characteristics
+obtained using computational fluid dynamics (CFD), and a six-degree-of-freedom
+(6-DOF) description of rigid-body motion.
+
+Two nonlinear dynamics implementations were developed in MATLAB/Simulink.
+The first uses independently written equations of motion. The second employs
+the Aerospace Blockset \emph{6DOF (Quaternion)} block. Their responses were
+compared as an implementation-consistency check.
+
+\section{UAV Configuration and Modeling Assumptions}
+\label{sec:uav_configuration}
+
+\subsection{Vehicle Geometry and Rotor Layout}
+\label{sec:rotor_layout}
+
+The investigated vehicle is a quadrotor with four propulsive units arranged in
+an X-configuration. The rotors are numbered I--IV in the supplied vehicle
+diagram. The signs shown next to the rotors identify their respective rotation
+directions according to the adopted rotor-rotation convention. Opposite
+rotation directions are used among the four rotors
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.78\textwidth]{figures/rotor_layout.png}
+    \caption{Quadrotor rotor arrangement and rotation-direction signs, as
+    specified for the investigated vehicle. The body-axis convention is defined
+    separately in Section~\ref{sec:frame_definitions}.}
+    \label{fig:rotor_layout}
+\end{figure}
+
+The body-fixed longitudinal axis is directed from the tail toward the nose,
+the lateral axis from the left side toward the right side, and the vertical
+axis from the top toward the bottom of the vehicle. The origin used in the
+dynamic model is taken at the center of gravity (CG). The rotor
+positions are represented with two lever-arm measurements per rotor, referred
+to here as the \emph{pitch-plane} and \emph{yaw-plane} arms.
+
+\begin{table}[htbp]
+\centering
+\caption{Physical and geometric parameters of the investigated quadrotor.}
+\label{tab:quadrotor_parameters}
+\small
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+Quantity & Symbol & Value or definition \\
+\midrule
+Vehicle mass & $m$ & \textit{TBD}\ ($\mathrm{kg}$) \\
+Center-of-gravity location & $\bm{r}_{CG}$ & \textit{TBD}\ ($\mathrm{m}$) \\
+Inertia tensor at CG & $\bm{J}_{CG}$ & \textit{TBD}\ ($\mathrm{kg\,m^2}$) \\
+Longitudinal inertia & $J_{xx}$ & \textit{TBD}\ ($\mathrm{kg\,m^2}$) \\
+Lateral inertia & $J_{yy}$ & \textit{TBD}\ ($\mathrm{kg\,m^2}$) \\
+Vertical inertia & $J_{zz}$ & \textit{TBD}\ ($\mathrm{kg\,m^2}$) \\
+Products of inertia & $J_{xy},J_{xz},J_{yz}$ & \textit{TBD}\ ($\mathrm{kg\,m^2}$) \\
+Overall length & $L_{\mathrm{body}}$ & \textit{TBD}\ ($\mathrm{m}$) \\
+Overall width & $W_{\mathrm{body}}$ & \textit{TBD}\ ($\mathrm{m}$) \\
+Overall height & $H_{\mathrm{body}}$ & \textit{TBD}\ ($\mathrm{m}$) \\
+Body diameter & $D_{\mathrm{body}}$ & \textit{TBD}\ ($\mathrm{m}$) \\
+Propeller diameter & $D_p$ & \textit{TBD}\ ($\mathrm{m}$) \\
+Reference area & $S_{\mathrm{ref}}$ & \textit{TBD}\ ($\mathrm{m^2}$) \\
+Reference length & $L_{\mathrm{ref}}$ & \textit{TBD}\ ($\mathrm{m}$) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Rotor-specific geometric arms measured relative to the center of gravity.}
+\label{tab:rotor_lever_arms}
+\small
+\begin{tabularx}{\textwidth}{@{}l X X@{}}
+\toprule
+Rotor & Pitch-plane arm, $l_{i,p}$ ($\mathrm{m}$) & Yaw-plane arm, $l_{i,y}$ ($\mathrm{m}$) \\
+\midrule
+I ($i=1$) & \textit{TBD} & \textit{TBD} \\
+II ($i=2$) & \textit{TBD} & \textit{TBD} \\
+III ($i=3$) & \textit{TBD} & \textit{TBD} \\
+IV ($i=4$) & \textit{TBD} & \textit{TBD} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% TODO: State explicitly whether l_{i,p} and l_{i,y} are signed projections,
+% absolute distances to planes, or another construction; then specify the
+% coordinate directions used in the torque-mapping equations.
+
+\subsection{Modeling Assumptions}
+\label{sec:model_assumptions}
+
+The propulsion model uses rotor rotational speed as its input. Rotor-speed
+saturation is included, while motor dynamics and actuator response lag are
+neglected, gyroscopic effects due to rotor rotations are also neglected. Thus, each rotor is assumed to attain its requested speed
+instantaneously whenever the command is within the allowable range.
+
+The aerodynamic loading is represented by a approximation of
+nondimensional coefficients with respect to the aerodynamic angle of attack and
+sideslip angle, constructed from the CFD sweeps described in
+Section~\ref{sec:cfd}.
+
+\section{Coordinate Frames and Transformations}
+\label{sec:coordinate_frames}
+
+\subsection{Frame Definitions and Notation}
+\label{sec:frame_definitions}
+
+In the notation adopted below, superscripts identify
+the frame in which vector components are resolved. A transformation matrix
+$\bm{R}_{A\rightarrow B}$ maps vector components from frame $A$ to frame $B$:
+$\bm{v}^{B}=\bm{R}_{A\rightarrow B}\bm{v}^{A}$.
+
+\begin{table}[htbp]
+\centering
+\caption{Coordinate systems used in the nonlinear model.}
+\label{tab:frames}
+\small
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+Frame & Axis definition & Principal role \\
+\midrule
+NED ($N$) & North, East, Down & Inertial position and velocity; wind disturbance \\
+Body ($B$) & $+X_B$: tail to nose; $+Y_B$: left to right; $+Z_B$: top to bottom & Body dynamics, rotor loads, air-relative velocity \\
+Trajectory ($K$) & $X_K$ aligned with the ground-relative velocity vector; remaining axes set by trajectory orientation convention & Ground-relative speed direction \\
+Kinematic velocity ($V$) & Shares $X_K$; differs by kinematic roll about the shared axis & Velocity-aligned orientation tied to symmetry/lift plane \\
+Stability ($S$) & Intermediate axes in the transformation into the body frame; detailed construction to be inserted & Frame transformation between $V$ and $B$ \\
+Aerodynamic wind ($W$) & $X_W$ aligned with the air-relative velocity vector & Aerodynamic angle definitions \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The NED system is used to compute inertial position and velocity in the
+nonlinear simulation. The body frame is fixed
+to the vehicle and has forward--right--down positive axes. The trajectory
+frame $K$ is oriented such that its $X_K$ axis follows the ground-relative
+velocity. Its orientation relative to NED is described by the heading and
+flight-path angles.
+
+The kinematic velocity frame shares the longitudinal axis of the trajectory
+frame but is rotated around that axis by the \emph{kinematic roll angle}. A
+positive kinematic roll follows the standard right-hand-rule convention. Its
+vertical axis is selected to lie in the specified vehicle symmetry plane
+associated with the lift direction. A further stability-frame transformation
+provides an intermediate step in expressing the motion in body coordinates.
+
+\subsection{Ground-Velocity Frame Transformation}
+\label{sec:ground_frames}
+
+The sequence of frames used in the ground-relative kinematics is
+\begin{equation}
+N \longrightarrow K \longrightarrow V \longrightarrow S
+\longrightarrow B.
+\label{eq:ground_frame_sequence}
+\end{equation}
+The corresponding composition of component transformations may be represented
+as
+\begin{equation}
+\bm{R}_{N\rightarrow B}
+=\bm{R}_{S\rightarrow B}
+ \bm{R}_{V\rightarrow S}
+ \bm{R}_{K\rightarrow V}
+ \bm{R}_{N\rightarrow K}.
+\label{eq:frame_transform_chain}
+\end{equation}
+The individual rotation matrices, angle signs, and precise construction of the
+intermediate stability frame are deliberately reserved for the verified
+implementation equations.
+
+The three successive frame relationships are illustrated separately in
+Figures~\ref{fig:k_to_ned}, \ref{fig:k_to_kinematic}, and
+\ref{fig:kinematic_to_body}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/K2N.png}
+    \caption{Orientation of the trajectory frame $K$ relative to the NED frame.}
+    \label{fig:k_to_ned}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/K2W.png}
+    \caption{Transformation from trajectory frame $K$ to kinematic velocity frame $V$.}
+    \label{fig:k_to_kinematic}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/V2S2B.png}
+    \caption{Transformation from kinematic velocity frame $V$ to body frame $B$ via the intermediate stability frame.}
+    \label{fig:kinematic_to_body}
+\end{figure}
+\FloatBarrier
+
+\subsection{Air-Relative Velocity and Aerodynamic Angles}
+\label{sec:air_relative_velocity}
+ When wind is
+present, the aerodynamic wind frame is not generally aligned with the
+trajectory frame. The wind disturbance is specified in NED coordinates as
+\begin{equation}
+\bm{w}^{N}=
+\begin{bmatrix}W_N&W_E&W_D\end{bmatrix}^{\mathsf T}.
+\label{eq:wind_ned}
+\end{equation}
+The ground-relative velocity, whose magnitude is $V_K$, is transformed from
+the trajectory frame to body coordinates. The NED wind vector is transformed
+separately, and the air-relative velocity is obtained by subtraction:
+\begin{equation}
+\bm{v}_{a}^{B}
+=\bm{R}_{K\rightarrow B}
+\begin{bmatrix}V_K\\0\\0\end{bmatrix}
+-\bm{R}_{N\rightarrow B}\bm{w}^{N}
+=\begin{bmatrix}u_a\\v_a\\w_a\end{bmatrix}.
+\label{eq:body_air_velocity}
+\end{equation}
+Here $u_a$, $v_a$, and $w_a$ are the longitudinal, lateral, and vertical
+components of air-relative velocity in the body frame. The airspeed and aerodynamic angles are computed as
+\begin{align}
+V_a&=\sqrt{u_a^2+v_a^2+w_a^2},
+\label{eq:airspeed}\\
+\alpha&=\operatorname{atan2}(w_a,u_a),
+\label{eq:alpha_def}\\
+\beta&=\operatorname{atan2}\!\left(v_a,\sqrt{u_a^2+w_a^2}\right).
+\label{eq:beta_def}
+\end{align}
+
+\section{Aerodynamic Modeling Using CFD}
+\label{sec:cfd}
+
+\subsection{CFD Simulation Setup}
+\label{sec:cfd_setup}
+
+The aerodynamic properties of the vehicle were investigated with
+\emph{SolidWorks Flow Simulation}. The incoming-air speed was fixed at
+$V_{\infty}=90\,\mathrm{m/s}$ and the air density was set to
+$\rho=1.225\,\mathrm{kg/m^3}$. Two separate sweeps were conducted. In the
+first, the aerodynamic angle of attack was varied from $-10^\circ$ to
+$+10^\circ$ in $2^\circ$ increments while sideslip remained at zero. In the
+second, sideslip was varied from $0^\circ$ to $+10^\circ$ in $2^\circ$
+increments while the angle of attack remained at zero. Therefore, 11
+angle-of-attack cases and six sideslip cases were evaluated, sharing the
+$\alpha=\beta=0^\circ$ case.
+
+\begin{table}[htbp]
+\centering
+\caption{Operating conditions used for the CFD aerodynamic sweeps.}
+\label{tab:cfd_conditions}
+\small
+\begin{tabularx}{\textwidth}{@{}l X X@{}}
+\toprule
+Parameter & Angle-of-attack sweep & Sideslip sweep \\
+\midrule
+Freestream velocity & $90\,\mathrm{m/s}$ & $90\,\mathrm{m/s}$ \\
+Air density & $1.225\,\mathrm{kg/m^3}$ & $1.225\,\mathrm{kg/m^3}$ \\
+Angle of attack $\alpha$ & $-10^\circ$ to $+10^\circ$, step $2^\circ$ & $0^\circ$ \\
+Sideslip angle $\beta$ & $0^\circ$ & $0^\circ$ to $+10^\circ$, step $2^\circ$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/cfd_setup.png}
+\caption{CFD model configuration.}
+\label{fig:cfd_setup}
+\end{figure}
+
+\subsection{Aerodynamic Forces, Moments and Reference-Point Correction}
+\label{sec:cfd_outputs}
+
+For every CFD operating condition, three body-axis aerodynamic force
+components and three corresponding moment components were recorded. To match
+the rigid-body force balance, the axial, side, and normal forces are denoted
+$A$, $Y$, and $N$, respectively. In the adopted forward--right--down body
+frame, the aerodynamic force vector is
+\begin{equation}
+\bm F_a^B=\begin{bmatrix}-A&Y&-N\end{bmatrix}^{\mathsf T}.
+\label{eq:cfd_body_force_convention}
+\end{equation}
+The aerodynamic rolling, pitching, and yawing moments are denoted
+$\widetilde L$, $\widetilde M$, and $\widetilde N$. The CFD moments were
+originally evaluated about the \emph{nose tip}; the equations of motion
+require moments referenced to the center of gravity.
+
+To transfer the CFD moment to the CG, the known nose-to-CG displacement is
+used:
+\begin{equation}
+\bm{M}_{CG}^{B}=
+\bm{M}_{\mathrm{nose}}^{B}
+-\bm{r}_{\mathrm{nose}\rightarrow CG}^{B}
+ \times\bm{F}_{a}^{B}.
+\label{eq:cfd_moment_shift}
+\end{equation}
+
+\subsection{Nondimensional Coefficients and Linear Approximation}
+\label{sec:cfd_coefficients}
+
+The nose-reference correction is performed before the aerodynamic moments
+are nondimensionalized. Using the reference area $S_{\mathrm{ref}}$ and
+reference length $L_{\mathrm{ref}}$
+the dynamic pressure at the CFD operating point is
+\begin{equation}
+\bar q_{\mathrm{CFD}}=\frac12\rho V_{\infty}^2.
+\label{eq:cfd_dynamic_pressure}
+\end{equation}
+The force and moment coefficients are constructed using the same
+axial--side--normal and roll--pitch--yaw notation as the equations of motion:
+\begin{align}
+\begin{bmatrix}C_A\\C_Y\\C_N\end{bmatrix}
+&=\frac{1}{\bar q_{\mathrm{CFD}}S_{\mathrm{ref}}}
+\begin{bmatrix}A\\Y\\N\end{bmatrix},
+\label{eq:force_coeff_vector}\\
+\begin{bmatrix}C_{\widetilde L}\\C_{\widetilde M}\\C_{\widetilde N}\end{bmatrix}
+&=\frac{1}{\bar q_{\mathrm{CFD}}S_{\mathrm{ref}}L_{\mathrm{ref}}}
+\begin{bmatrix}\widetilde L_{CG}\\\widetilde M_{CG}\\\widetilde N_{CG}\end{bmatrix}.
+\label{eq:moment_coeff_vector}
+\end{align}
+Here $C_A$, $C_Y$, and $C_N$ are the axial, side, and normal force
+coefficients, while $C_{\widetilde L}$, $C_{\widetilde M}$, and
+$C_{\widetilde N}$ are the rolling-, pitching-, and yawing-moment
+coefficients about the center of gravity. The signs of the dimensional
+body-axis force components follow Equation~\eqref{eq:cfd_body_force_convention}.
+
+In the implemented aerodynamic model, moment coefficients, the side-force coefficient, and the normal-force coefficient are approximated as linear functions of angle of attack and sideslip. The axial-force coefficient is approximated as a quadratic function of these angles.
+\begin{equation}
+C_j(\alpha,\beta)=C_{j,0}
++C_{j,\alpha}\alpha+C_{j,\beta}\beta,
+\qquad j\in\{Y,N,\widetilde L,\widetilde M,\widetilde N\}.
+\label{eq:linear_aero_coefficients}
+\end{equation}
+
+\begin{equation}
+C_A(\alpha,\beta)=C_{A,0}
++C_{A,\alpha^2}\alpha^2+C_{A,\beta^2}\beta^2
+\label{eq:quadratic_axial_aero_coefficient}
+\end{equation}
+
+The baseline coefficient $C_{j,0}$ corresponds to zero angle of attack and
+zero sideslip. The derivatives $C_{j,\alpha}$ and $C_{j,\beta}$ describe the
+first-order variation inferred from the respective independent CFD sweeps.
+The quadratic terms $C_{A,\alpha^2}\alpha^2$ and
+$C_{A,\beta^2}\beta^2$ describe the modeled dependence of the axial-force
+coefficient on angle of attack and sideslip.
+For consistency in Equations~\eqref{eq:linear_aero_coefficients} and~\eqref{eq:quadratic_axial_aero_coefficient}, angular
+quantities are expressed in radians.
+
+\begin{table}[htbp]
+\centering
+\caption{Placeholders for aerodynamic force and moment coefficient parameters.}
+\label{tab:aero_derivatives}
+\small
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+Coefficient & Baseline & AoA dependence & Sideslip dependence \\
+\midrule
+$C_A$ & $C_{A,0}$: TBD & $C_{A,\alpha^2}$: TBD & $C_{A,\beta^2}$: TBD \\
+$C_Y$ & $C_{Y,0}$: TBD & $C_{Y,\alpha}$: TBD & $C_{Y,\beta}$: TBD \\
+$C_N$ & $C_{N,0}$: TBD & $C_{N,\alpha}$: TBD & $C_{N,\beta}$: TBD \\
+$C_{\widetilde L}$ & $C_{\widetilde L,0}$: TBD & $C_{\widetilde L,\alpha}$: TBD & $C_{\widetilde L,\beta}$: TBD \\
+$C_{\widetilde M}$ & $C_{\widetilde M,0}$: TBD & $C_{\widetilde M,\alpha}$: TBD & $C_{\widetilde M,\beta}$: TBD \\
+$C_{\widetilde N}$ & $C_{\widetilde N,0}$: TBD & $C_{\widetilde N,\alpha}$: TBD & $C_{\widetilde N,\beta}$: TBD \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/CA_alpha_rad.png}
+\caption{Axial-force coefficient $C_A$ versus angle of attack.}
+\label{fig:axial_coeff_alpha}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/CA_beta_rad.png}
+\caption{Axial-force coefficient $C_A$ versus sideslip angle.}
+\label{fig:axial_coeff_beta}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/CN_alpha_rad.png}
+\caption{Normal-force coefficient $C_N$ versus angle of attack.}
+\label{fig:normal_coeff_alpha}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/Cm_alpha_rad.png}
+\caption{Pitching-moment coefficient $C_{\widetilde M,\mathrm{nose}}$ versus angle of attack, referenced to the nose tip.}
+\label{fig:pitch_moment_coeff_alpha}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/Cn_moment_beta_rad.png}
+\caption{Yawing-moment coefficient $C_{\widetilde N,\mathrm{nose}}$ versus sideslip angle, referenced to the nose tip.}
+\label{fig:yaw_moment_coeff_beta}
+\end{figure}
+
+% Keep the complete CFD figure group above the following subsection.
+% Without this barrier, LaTeX may place queued CFD plots on later pages
+% after the start of Section 3.3.4.
+\FloatBarrier
+
+\subsection{Reconstruction of Aerodynamic Loads in the Nonlinear Model}
+\label{sec:aero_reconstruction}
+
+During the nonlinear simulation, the air-relative velocity defined in
+Section~\ref{sec:air_relative_velocity} is used to calculate the current
+$V_a$, $\alpha$, and $\beta$. These angles are substituted into
+Equations~\eqref{eq:linear_aero_coefficients} and
+\eqref{eq:quadratic_axial_aero_coefficient} to obtain the aerodynamic
+coefficients at the current operating state. The dimensional aerodynamic
+loads are then reconstructed with the \emph{current} dynamic pressure,
+\begin{equation}
+\bar q=\frac12\rho V_a^2,
+\label{eq:current_dynamic_pressure}
+\end{equation}
+according to
+\begin{align}
+\bm{F}_{a}^{B}
+&=\bar q S_{\mathrm{ref}}
+\begin{bmatrix}-C_A\\C_Y\\-C_N\end{bmatrix}
+=\begin{bmatrix}-A\\Y\\-N\end{bmatrix},
+\label{eq:reconstructed_force}\\
+\bm{M}_{a}^{B}
+&=\bar q S_{\mathrm{ref}}L_{\mathrm{ref}}
+\begin{bmatrix}C_{\widetilde L}\\C_{\widetilde M}\\C_{\widetilde N}\end{bmatrix}
+=\begin{bmatrix}
+\widetilde L_{\mathrm{aero}}\\
+\widetilde M_{\mathrm{aero}}\\
+\widetilde N_{\mathrm{aero}}
+\end{bmatrix}.
+\label{eq:reconstructed_moment}
+\end{align}
+
+\subsection{Limits of Available Aerodynamic Data}
+\label{sec:cfd_limitations}
+
+The CFD-based model uses two independent angular sweeps at one freestream
+speed. Therefore, combined angle-of-attack and sideslip effects outside the
+individual sweeps were not characterized directly. In
+addition, aerodynamic pitch- and yaw-moment damping derivatives associated
+with body rotation were not determined. The roll-moment damping derivative
+and the separately defined rolling moment due to spatial angle of attack
+were also not measured.
+
+\section{Nonlinear Six-Degree-of-Freedom Dynamics}
+\label{sec:6dof}
+
+\subsection{State, Control, Disturbance and Parameter Vectors}
+\label{sec:model_io}
+
+The mathematical model represents the nonlinear vehicle dynamics with a state
+vector $\bm{x}$ and individual rotor speeds as control inputs. The control
+vector is
+\begin{equation}
+\bm{u}=
+\begin{bmatrix}n_1&n_2&n_3&n_4\end{bmatrix}^{\mathsf T},
+\label{eq:rotor_input_vector}
+\end{equation}
+where $n_i$ is the speed of rotor $i$ in revolutions per second. An
+independent wind disturbance channel uses the NED components
+$\bm{w}^{N}$ from Equation~\eqref{eq:wind_ned}. The nonlinear dynamics can
+therefore be written schematically as
+\begin{equation}
+\dot{\bm{x}}=f\!\left(\bm{x},\bm{u},\bm{w}^{N};\bm{\theta}\right),
+\label{eq:nonlinear_wind_model}
+\end{equation}
+where $\bm{\theta}$ collects fixed physical and aerodynamic parameters.
+
+
+\subsection{Individual-Rotor Thrust and Reaction Torque}
+\label{sec:propulsion}
+
+The propulsive force generated by rotor $i$ is evaluated using the rotor
+speed, thrust coefficient, air density, and propeller diameter:
+\begin{equation}
+T_i=C_{T,i}\,\rho\,n_{i,\mathrm{sat}}^2 D_p^4.
+\label{eq:rotor_thrust}
+\end{equation}
+The magnitude of the rotor reaction torque is represented by
+\begin{equation}
+Q_i=C_{Q,i}\,\rho\,n_{i,\mathrm{sat}}^2 D_p^5.
+\label{eq:rotor_reaction_torque}
+\end{equation}
+Here $C_{T,i}$ and $C_{Q,i}$ are the thrust and torque coefficients,
+respectively; $\rho$ is air density and $D_p$ is propeller diameter. The
+rotation-direction signs are given by Figure~\ref{fig:rotor_layout}.
+
+To obtain thrust and torque coefficients real test data for APC prop was used. Linear interpolation was used to calculate those coefficients for reference speed of 90 m/s. 
+
+Rotor saturation is applied to individual speed commands:
+\begin{equation}
+n_{i,\mathrm{sat}}=
+\min\!\left(n_{i,\max},
+\max\!\left(n_{i,\min},n_{i,\mathrm{cmd}}\right)\right).
+\label{eq:rotor_speed_saturation}
+\end{equation}
+The rotor speeds are otherwise treated as instantaneous inputs; motor
+dynamics and lag are neglected. The saturation bounds and rotor aerodynamic
+coefficients have been reserved for numerical completion.
+
+\begin{table}[htbp]
+\centering
+\caption{Propulsion-model parameters to be specified.}
+\label{tab:propulsion_parameters}
+\small
+\begin{tabularx}{\textwidth}{@{}l X X X X@{}}
+\toprule
+Parameter & Rotor I & Rotor II & Rotor III & Rotor IV \\
+\midrule
+$C_{T,i}$ & \textit{TBD} & \textit{TBD} & \textit{TBD} & \textit{TBD} \\
+$C_{Q,i}$ & \textit{TBD} & \textit{TBD} & \textit{TBD} & \textit{TBD} \\
+$n_{i,\min}$ (rps) & \textit{TBD} & \textit{TBD} & \textit{TBD} & \textit{TBD} \\
+$n_{i,\max}$ (rps) & \textit{TBD} & \textit{TBD} & \textit{TBD} & \textit{TBD} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Total Forces, Moments and Rigid-Body Equations}
+\label{sec:total_loads}
+
+The right-hand side of the nonlinear dynamics is formed from the relevant
+external forces and moments. The aerodynamic contribution is evaluated from
+Equations~\eqref{eq:reconstructed_force} and
+\eqref{eq:reconstructed_moment}, while the individual rotor contribution
+is based on Equations~\eqref{eq:rotor_thrust} and
+\eqref{eq:rotor_reaction_torque}.
+
+
+\input{content/03_rigid_body_equations.tex}
+
+
+\section{MATLAB/Simulink Implementation}
+\label{sec:simulink_model}
+
+\subsection{Custom Equations-of-Motion Implementation}
+\label{sec:custom_implementation}
+
+A custom implementation of the nonlinear equations of motion was developed
+in MATLAB/Simulink. This implementation uses state derivatives obtained from those equations and then integrates them to propogate state forward in time.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/CustomDynamicsSimulink.png}
+\caption{Custom nonlinear quadrotor dynamics implementation.}
+\label{fig:custom_6dof}
+\end{figure}
+
+% Prevent custom-model figure from moving below Section 3.5.2.
+\FloatBarrier
+
+\subsection{Aerospace Blockset Quaternion Implementation}
+\label{sec:aerospace_block}
+
+A second representation uses the Simulink Aerospace Blockset \emph{6DOF
+(Quaternion)} WIND frame block. It was developed as an independent implementation of
+the vehicle dynamics and provides a reference against which the custom
+equations can be compared. To supply input forces in wind frame and input moments in body frame reconstruction of aerodynamic forces and moments, propulsive forces and moments from current air relative velocity and body angular rates is used.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/6DofDynamicsSimulink.png}
+\caption{Aerospace Blockset 6DOF (Quaternion) implementation in Wind frame.}
+\label{fig:quaternion_6dof}
+\end{figure}
+
+% Keep Aerospace Blockset figure inside Section 3.5.2.
+\FloatBarrier
+
+
+\section{Model Verification and Validity}
+\label{sec:model_verification}
+
+To verify the internal consistency of the dynamic formulation, the custom
+six-degree-of-freedom implementation was compared with the model based on
+the Aerospace Blockset \emph{6DOF (Quaternion)} WIND frame block.
+
+\begin{table}[htbp]
+\centering
+\caption{Placeholder for independent-implementation comparison tests.}
+\label{tab:model_verification_cases}
+\small
+\begin{tabularx}{\textwidth}{@{}l X X@{}}
+\toprule
+Test case & Initial conditions & Control inputs \\
+\midrule
+Equilibria & \textit{Trimmed angle of attack} & \textit{Trim control inputs}                      \\
+Pitch up + Yaw right & \textit{Trimmed angle of attack} & \textit{0.01(Nm) pitch and 0.01(Nm) yaw moment control inputs} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+    \includegraphics[width=0.85\textwidth]{figures/DynamicsCompareEquilibriaPosition.png}
+    \caption{Position equilibrium test case comparison of custom and 6-DoF model results}
+\label{fig:verification_trim_position}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+    \includegraphics[width=0.85\textwidth]{figures/DynamicsCompareEquilibriaAerodynamicsAngles.png}
+    \caption{Aerodynamic angles equilibrium test case comparison of custom and 6-DoF model results}
+\label{fig:verification_trim_angles}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+    \includegraphics[width=0.85\textwidth]{figures/DynamicsComparePitchYawPosition.png}
+    \caption{Position "pitch + yaw" test case comparison of custom and 6-DoF model results}
+\label{fig:verification_pitch_yaw_position}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+    \includegraphics[width=0.85\textwidth]{figures/DynamicsComparePitchYawAerodynamicsAngles.png}
+    \caption{Aerodynamic angles "pitch + yaw" test case comparison of custom and 6-DoF model results}
+\label{fig:verification_pitch_yaw_angles}
+\end{figure}
+
+As we can see both models provide similar results, hance custom nonlinear 6-DoF equations of motion are valid.
+
+% END OF CHAPTER 3

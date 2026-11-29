@@ -1,0 +1,79 @@
+\contentsline {chapter}{Academic Integrity Statement}{ii}{chapter*.1}%
+\contentsline {chapter}{List of Abbreviations}{vi}{chapter*.3}%
+\contentsline {chapter}{Acknowledgements}{vii}{chapter*.4}%
+\contentsline {chapter}{Abstract}{viii}{chapter*.5}%
+\contentsline {chapter}{\numberline {1}Introduction}{1}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Motivation and Problem Statement}{1}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Research Aim and Objectives}{1}{section.1.2}%
+\contentsline {section}{\numberline {1.3}Scope, Assumptions, and Limitations}{1}{section.1.3}%
+\contentsline {section}{\numberline {1.4}Research Methodology}{1}{section.1.4}%
+\contentsline {section}{\numberline {1.5}Thesis Organization}{2}{section.1.5}%
+\contentsline {chapter}{\numberline {2}Literature Review and Technical Background}{3}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Quadrotor Dynamics and Modeling Approaches}{3}{section.2.1}%
+\contentsline {section}{\numberline {2.2}Strapdown Camera-Based Guidance}{3}{section.2.2}%
+\contentsline {section}{\numberline {2.3}Sampled Measurements and Sensor Latency}{3}{section.2.3}%
+\contentsline {section}{\numberline {2.4}Flight-Dynamics Control and LQI}{4}{section.2.4}%
+\contentsline {section}{\numberline {2.5}Research Gap and Positioning}{4}{section.2.5}%
+\contentsline {chapter}{\numberline {3}Quadrotor Mathematical Model}{5}{chapter.3}%
+\contentsline {section}{\numberline {3.1}UAV Configuration and Modeling Assumptions}{5}{section.3.1}%
+\contentsline {subsection}{\numberline {3.1.1}Vehicle Geometry and Rotor Layout}{5}{subsection.3.1.1}%
+\contentsline {subsection}{\numberline {3.1.2}Modeling Assumptions}{7}{subsection.3.1.2}%
+\contentsline {section}{\numberline {3.2}Coordinate Frames and Transformations}{7}{section.3.2}%
+\contentsline {subsection}{\numberline {3.2.1}Frame Definitions and Notation}{7}{subsection.3.2.1}%
+\contentsline {subsection}{\numberline {3.2.2}Ground-Velocity Frame Transformation}{8}{subsection.3.2.2}%
+\contentsline {subsection}{\numberline {3.2.3}Air-Relative Velocity and Aerodynamic Angles}{11}{subsection.3.2.3}%
+\contentsline {section}{\numberline {3.3}Aerodynamic Modeling Using CFD}{11}{section.3.3}%
+\contentsline {subsection}{\numberline {3.3.1}CFD Simulation Setup}{11}{subsection.3.3.1}%
+\contentsline {subsection}{\numberline {3.3.2}Aerodynamic Forces, Moments and Reference-Point Correction}{12}{subsection.3.3.2}%
+\contentsline {subsection}{\numberline {3.3.3}Nondimensional Coefficients and Linear Approximation}{13}{subsection.3.3.3}%
+\contentsline {subsection}{\numberline {3.3.4}Reconstruction of Aerodynamic Loads in the Nonlinear Model}{17}{subsection.3.3.4}%
+\contentsline {subsection}{\numberline {3.3.5}Limits of Available Aerodynamic Data}{17}{subsection.3.3.5}%
+\contentsline {section}{\numberline {3.4}Nonlinear Six-Degree-of-Freedom Dynamics}{17}{section.3.4}%
+\contentsline {subsection}{\numberline {3.4.1}State, Control, Disturbance and Parameter Vectors}{17}{subsection.3.4.1}%
+\contentsline {subsection}{\numberline {3.4.2}Individual-Rotor Thrust and Reaction Torque}{18}{subsection.3.4.2}%
+\contentsline {subsection}{\numberline {3.4.3}Total Forces, Moments and Rigid-Body Equations}{19}{subsection.3.4.3}%
+\contentsline {subsubsection}{\nonumberline Translational Force Equations in the Trajectory Frame}{19}{subsubsection*.6}%
+\contentsline {subsubsection}{\nonumberline Aerodynamic and Propulsive Forces}{20}{subsubsection*.7}%
+\contentsline {subsubsection}{\nonumberline Attitude Kinematics Relative to the Trajectory Frame}{21}{subsubsection*.8}%
+\contentsline {subsubsection}{\nonumberline Rotational Moment Equations in the Body Frame}{22}{subsubsection*.9}%
+\contentsline {paragraph}{\nonumberline Aerodynamic moments.}{23}{paragraph*.10}%
+\contentsline {paragraph}{\nonumberline Rotor moments.}{23}{paragraph*.11}%
+\contentsline {section}{\numberline {3.5}MATLAB/Simulink Implementation}{24}{section.3.5}%
+\contentsline {subsection}{\numberline {3.5.1}Custom Equations-of-Motion Implementation}{24}{subsection.3.5.1}%
+\contentsline {subsection}{\numberline {3.5.2}Aerospace Blockset Quaternion Implementation}{24}{subsection.3.5.2}%
+\contentsline {section}{\numberline {3.6}Model Verification and Validity}{25}{section.3.6}%
+\contentsline {chapter}{\numberline {4}Linearization, Discretization, and LQI Design}{28}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Operating Point and Coordinate-Frame Selection}{28}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Linearization of the Nonlinear Model}{28}{section.4.2}%
+\contentsline {section}{\numberline {4.3}Discrete-Time Model at 30 Hz}{28}{section.4.3}%
+\contentsline {section}{\numberline {4.4}LQI Flight-Dynamics Regulator}{29}{section.4.4}%
+\contentsline {subsection}{\numberline {4.4.1}Controlled Outputs and Integral States}{29}{subsection.4.4.1}%
+\contentsline {subsection}{\numberline {4.4.2}Cost Function and Design Parameters}{29}{subsection.4.4.2}%
+\contentsline {subsection}{\numberline {4.4.3}Controller Implementation and Signal Mapping}{29}{subsection.4.4.3}%
+\contentsline {section}{\numberline {4.5}Linear Closed-Loop Verification}{29}{section.4.5}%
+\contentsline {chapter}{\numberline {5}Nonlinear Strapdown Camera Guidance Simulation}{31}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Simulation Architecture and Signal Flow}{31}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Strapdown Camera Measurement Model}{31}{section.5.2}%
+\contentsline {subsection}{\numberline {5.2.1}Camera Mount and Reference Frames}{31}{subsection.5.2.1}%
+\contentsline {subsection}{\numberline {5.2.2}Measurement Generation and Assumptions}{32}{subsection.5.2.2}%
+\contentsline {section}{\numberline {5.3}Frame-Rate Constraint and Fixed Measurement Latency}{32}{section.5.3}%
+\contentsline {section}{\numberline {5.4}Integration with the Nonlinear 6-DOF Plant}{32}{section.5.4}%
+\contentsline {section}{\numberline {5.5}Simulation Scenarios and Initial Conditions}{32}{section.5.5}%
+\contentsline {section}{\numberline {5.6}Signals, Logs, and Post-Processing}{33}{section.5.6}%
+\contentsline {chapter}{\numberline {6}Simulation Results and Discussion}{34}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Performance Measures and Reporting Conventions}{34}{section.6.1}%
+\contentsline {section}{\numberline {6.2}Linear Closed-Loop Results}{34}{section.6.2}%
+\contentsline {section}{\numberline {6.3}Nonlinear Guidance-Loop Results}{34}{section.6.3}%
+\contentsline {section}{\numberline {6.4}Effect of 30 Hz Sampling and Fixed Latency}{34}{section.6.4}%
+\contentsline {section}{\numberline {6.5}Linear-to-Nonlinear Comparison}{35}{section.6.5}%
+\contentsline {section}{\numberline {6.6}Limitations and Interpretation}{35}{section.6.6}%
+\contentsline {chapter}{\numberline {7}Conclusions and Future Work}{36}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Summary of Completed Work}{36}{section.7.1}%
+\contentsline {section}{\numberline {7.2}Main Findings}{36}{section.7.2}%
+\contentsline {section}{\numberline {7.3}Study Limitations}{36}{section.7.3}%
+\contentsline {section}{\numberline {7.4}Directions for Future Work}{36}{section.7.4}%
+\contentsline {chapter}{References}{37}{section*.12}%
+\def \@chapapp {\appendixname }
+\contentsline {chapter}{\numberline {A}Supplementary Model Parameters}{38}{appendix.A}%
+\contentsline {chapter}{\numberline {B}Supplementary Simulation Material}{39}{appendix.B}%
+\providecommand \tocbasic@end@toc@file {}\tocbasic@end@toc@file 

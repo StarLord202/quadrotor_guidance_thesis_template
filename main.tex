@@ -1,0 +1,40 @@
+% Quadrotor strapdown-camera guidance thesis -- master document.
+% Adapted in layout and organization from the three supplied .tex templates.
+% Compile with XeLaTeX (see README.md).
+\documentclass[oneside,openany,parskip=half,fontsize=14pt]{scrbook}
+\input{preamble/preamble}
+\input{preamble/metadata}
+
+\begin{document}
+\begin{onehalfspace}
+\frontmatter
+\input{content/00_title}
+\include{content/00_authorship}
+\tableofcontents
+\include{content/00_acronyms}
+\include{content/00_acknowledgements}
+\include{content/00_abstract}
+
+\mainmatter
+\include{content/01_introduction}
+\include{content/02_literature_review}
+\include{content/03_quadrotor_model}
+\include{content/04_linearization_lqi}
+\include{content/05_guidance_simulation}
+\include{content/06_results_discussion}
+\include{content/07_conclusions}
+
+% BibTeX/IEEE-style bibliography; appears after adding \cite{...} commands.
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{chapter}{References}
+\IfFileExists{\jobname.bbl}{}{\chapter*{References}
+\writerhint{Add verified bibliographic entries in bib/references.bib and cite them in the text. Then run BibTeX and compile again.}}
+%\bibliographystyle{IEEEtran}
+%\bibliography{bib/references}
+
+\appendix
+\include{appendices/appendix_a}
+\include{appendices/appendix_b}
+\end{onehalfspace}
+\end{document}

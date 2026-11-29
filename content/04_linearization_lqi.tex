@@ -1,0 +1,37 @@
+\chapter{Linearization, Discretization, and LQI Design}\label{chap:lqi}
+\section{Operating Point and Coordinate-Frame Selection}\label{sec:linear_frames}
+\writerhint{State the operating/trim conditions, state variables, control signals, and explicit frames in which they are expressed. Connect definitions directly to Section~\ref{sec:coordinate_frames}.}
+\section{Linearization of the Nonlinear Model}\label{sec:linearization}
+\writerhint{Document how the model in Equation~\eqref{eq:nonlinear_model_generic} is linearized, with actual Jacobians or the linearization method, state perturbations, inputs, outputs and operating point.}
+\begin{equation}
+\delta\dot{\bm{x}} = A\,\delta\bm{x} + B\,\delta\bm{u},
+\qquad
+\delta\bm{y} = C\,\delta\bm{x} + D\,\delta\bm{u}.
+\label{eq:linearized_placeholder}
+\end{equation}
+\writerhint{Replace the generic matrices with the dimensions and ordering of your model. Report controllability/observability only if assessed.}
+\section{Discrete-Time Model at 30 Hz}\label{sec:discretization}
+\writerhint{Describe the selected discretization method, holding assumptions, and relationship between camera measurement rate and LQI execution rate. Do not treat sampling and image-processing latency as the same parameter.}
+\begin{equation}
+T_s = \frac{1}{30}\,\mathrm{s} \approx 0.03333\,\mathrm{s}.
+\label{eq:sampling_period}
+\end{equation}
+\begin{equation}
+\delta\bm{x}_{k+1} = A_d\,\delta\bm{x}_k+B_d\,\delta\bm{u}_k.
+\label{eq:discrete_model}
+\end{equation}
+\section{LQI Flight-Dynamics Regulator}\label{sec:lqi_design}
+\subsection{Controlled Outputs and Integral States}
+\writerhint{Identify regulated flight-dynamics variables, tracking references, integrator states, and their coordinate frames.}
+\subsection{Cost Function and Design Parameters}
+\writerhint{Provide the LQI cost structure and your actual weight matrices, constraints/assumptions, and rationale for their selection once established.}
+\subsection{Controller Implementation and Signal Mapping}
+\writerhint{Document how LQI output commands map into the nonlinear UAV model, including axis/sign conversions and transformations between the controller and simulation frames.}
+\section{Linear Closed-Loop Verification}\label{sec:linear_evaluation}
+\writerhint{Describe linear-response simulations, setpoint/disturbance scenarios and quantitative metrics. Insert results only after simulation runs.}
+\begin{figure}[htbp]
+\centering
+\figureplaceholder{Plot(s) of linearized closed-loop responses, reference tracking, and control commands.}
+\caption{Linearized closed-loop performance (placeholder).}
+\label{fig:linear_lqi_results}
+\end{figure}

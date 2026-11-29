@@ -1,0 +1,35 @@
+% Visual appearance retained from supplied report_template.tex.
+\usepackage[a4paper,left=30mm,right=15mm,top=20mm,bottom=20mm,footskip=10mm]{geometry}
+\usepackage{setspace}
+\usepackage{fontspec}
+% Times New Roman is used if installed; metrically similar substitute otherwise.
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{%
+  \IfFontExistsTF{Tinos}{\setmainfont{Tinos}}{\setmainfont{TeX Gyre Termes}}}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{booktabs,array,tabularx}
+\usepackage{placeins}
+\usepackage{xcolor}
+\usepackage{scrlayer-scrpage}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\usepackage{etoolbox}
+\hypersetup{unicode=true,pdfauthor={Thesis Author},pdftitle={Quadrotor Guidance Thesis}}
+\clearpairofpagestyles
+\automark[chapter]{chapter}
+\ohead{\small\headmark}
+\ofoot{\pagemark}
+\pagestyle{scrheadings}
+\setlength{\headheight}{24pt}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{2}
+
+% These writing guides are deliberately visible in the draft and should be
+% removed/replaced as you write your thesis.
+\newcommand{\writerhint}[1]{\par\smallskip\noindent\begingroup\color{gray}\itshape\raggedright Draft guidance: #1\par\endgroup\smallskip}
+\newcommand{\figureplaceholder}[1]{%
+  \fbox{\begin{minipage}[c][43mm][c]{0.88\linewidth}
+      \centering\small\color{gray}\textit{Figure placeholder}\\[1ex]#1
+    \end{minipage}}}
+\newcommand{\tableplaceholder}[1]{\writerhint{Table needed: #1}}
+\newcommand{\TBD}{\textbf{[TO BE COMPLETED]}}

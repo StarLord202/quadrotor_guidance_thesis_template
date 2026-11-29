@@ -1,0 +1,169 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%                                                                 %
+%%%%%     <file_name>.tex                                             %
+%%%%%                                                                 %
+%%%%% Author:      Ihor Sachok                                        %
+%%%%% Created:     12.16.2025                                         %
+%%%%% Description: Master's thesis                                    %
+%%%%%                                                                 %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%                                                                 %
+%%%%%     Document Class                                              %
+%%%%%                                                                 %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass[%
+ oneside,      % Use the same margins for odd and even pages (cannot
+               % be used with the 'twoside' option). 
+ openany,      % Open chapters on odd and even pages.
+ halfparskip,  % Create small spaces for new paragraphs but no indents.
+ 14pt,         % Textsize
+ ]{scrbook}
+\usepackage{placeins}
+\usepackage[a4paper,left=30mm,right=15mm,top=20mm,bottom=20mm,footskip=10mm]{geometry}
+\usepackage{setspace}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage{array}
+\usepackage{graphicx} 
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{pifont}
+\usepackage{svg}
+\newcommand*\tick{\color{green}{\ding{51}}}
+\newcommand*\own{\color{lightgray}{\ding{108}}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%                                                                 %
+%%%%%     Preamble                                                    %
+%%%%%                                                                 %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Load the preamble from another file.
+\input{./preamble/preamble}
+%%%%%
+% =========================================================
+% Page style: header with thesis title
+% =========================================================
+\usepackage{scrlayer-scrpage}
+
+\clearpairofpagestyles
+\automark{}
+\ohead{Parametric ISA Extension Support in Snitch}
+\ofoot{\pagemark}
+%%%%% Load the glossaries.
+%%%%%
+\input{./glossaries/glossaries}
+
+% Define which source files should actually been processed.
+%\includeonly{./content/06-design_implementation}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%                                                                 %
+%%%%%     Document Settings                                           %
+%%%%%                                                                 %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%%%% Mandatory title page settings.
+\title{Parametric ISA Extension Support in Snitch}
+\author{Ihor Sachok}
+\email{isachok@kse.org.ua}
+\date{December 2025}
+\semester{Autumn Semester 2025}
+\reporttype{ Master Thesis}
+\firstsup{M. Bertuletti}
+\secondsup{L. Colagrande}
+\professor{Prof. Dr. I. V. Korotkyi}
+
+%%%%% Optional title page settings.
+\titlelogo{./figures/titlepage_logo}  % Title page logo path.
+\logoheight{7cm}                      % Height of the title page logo.
+\titlepagemargin{3cm}                 % Margin on the title page.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%                                                                 %
+%%%%%     Start of Document                                           %
+%%%%%                                                                 %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+\begin{onehalfspace}
+
+% Prepare document for minitoc insertions.
+\dominitoc
+
+\frontmatter
+%Academic Integrity Statement
+%Contents
+%List of Acronyms
+%Acknowledgements
+%Abstract
+%Introduction
+% Create title.
+\input{./content/00_0_title}
+%\maketitle
+% Include acknowledgements, abstract, etc...
+\include{./content/00_1_authorship}
+\tableofcontents
+% Print list of acronyms.
+\setlength{\glslistdottedwidth}{0.2\linewidth}
+\printglossary[type=\acronymtype,style=listdotted,title=List of Acronyms]
+\include{./content/00_2_acknowledgements}
+\include{./content/00_3_abstract}
+
+% Insert table of contents, list of figures, and list of tables.
+%\listoffigures
+%\listoftables
+
+
+%%%%%
+%%%%% Start the actual main content part.
+%%%%%
+\mainmatter
+
+% Include the actual content files.
+\include{./content/01_introduction}
+%\include{./content/02_preliminaries}
+\include{./content/03_related_work}
+\include{./content/04_background}
+\include{./content/05_theoretical_part}
+\include{./content/06_architecture}
+\include{./content/07_verification}
+\include{./content/08_results}
+\include{./content/09_conclusion}
+
+% Print the bibliography.
+\addcontentsline{toc}{chapter}{Bibliography}
+\nocite*{} % Print non-cited references as well.
+\bibliographystyle{IEEEtran}
+\bibliography{IEEEabrv,./bib/main}
+%%%%%
+%%%%% Start of additional parts.
+%%%%%
+%\include{./content/appendix_short}
+%\include{./content/z_01_appendix_examples}
+%\include{./content/z_02_directories}
+%\include{./content/z_03_latex_tips}
+%\include{./content/z_04_writing_tips}
+\appendix
+\include{./content/appendix}
+\backmatter
+
+% Print the main glossary.
+%\printglossary[type=main,title=Glossary]
+
+
+
+
+
+
+\end{onehalfspace}
+\end{document}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%                                                                 %
+%%%%%     End of Document                                             %
+%%%%%                                                                 %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

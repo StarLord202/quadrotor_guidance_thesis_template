@@ -1,0 +1,316 @@
+% ============================================================================
+% INSERT INTO content/03_quadrotor_model.tex
+% Under: \subsection{Total Forces, Moments and Rigid-Body Equations}
+% Replaces the existing TODO/writerhint for the custom 6-DOF equations.
+% Requires amsmath, bm, booktabs, tabularx (already used in thesis template).
+% ============================================================================
+
+\subsubsection{Translational Force Equations in the Trajectory Frame}
+\label{sec:trajectory_force_equations}
+
+The translational equations of motion are formulated in the trajectory frame
+$K$, whose longitudinal axis is aligned with the ground-relative velocity.
+The transport theorem relates the inertial time derivative of velocity to its
+derivative in the rotating trajectory frame:
+\begin{equation}
+\left(\frac{\mathrm{d}\bm V}{\mathrm{d}t}\right)_{I}^{K}
+=
+\left(\frac{\mathrm{d}\bm V}{\mathrm{d}t}\right)_{K}^{K}
++\bm\omega_{K/I}^{K}\times\bm V^{K}.
+\label{eq:trajectory_transport_theorem}
+\end{equation}
+Here, $\bm\omega_{K/I}^{K}$ denotes the angular velocity of frame $K$
+relative to the inertial frame $I$ expressed in $K$, and $\bm V^{K}$
+is the ground-relative velocity expressed in $K$.
+
+The trajectory frame rotates through the flight-path angle $\gamma$ about
+its $Y_K$ axis and through the heading angle $\chi$ about the NED vertical
+axis. Accordingly,
+\begin{align}
+\bm\omega_{K/I}^{K}
+&=\begin{bmatrix}0\\\dot\gamma\\0\end{bmatrix}
+ +\bm C_{I}^{K}\begin{bmatrix}0\\0\\\dot\chi\end{bmatrix}
+\nonumber\\
+&=\begin{bmatrix}
+-\dot\chi\sin\gamma\\
+\dot\gamma\\
+\dot\chi\cos\gamma
+\end{bmatrix}.
+\label{eq:trajectory_angular_velocity}
+\end{align}
+Since $\bm V^{K}=[V,\ 0,\ 0]^{\mathsf T}$, the transport theorem gives
+\begin{equation}
+\left(\frac{\mathrm{d}\bm V}{\mathrm{d}t}\right)_{I}^{K}
+=\begin{bmatrix}\dot V\\0\\0\end{bmatrix}
++\begin{bmatrix}
+-\dot\chi\sin\gamma\\\dot\gamma\\\dot\chi\cos\gamma
+\end{bmatrix}
+\times\begin{bmatrix}V\\0\\0\end{bmatrix}
+=\begin{bmatrix}
+\dot V\\V\dot\chi\cos\gamma\\-V\dot\gamma
+\end{bmatrix}.
+\label{eq:trajectory_acceleration}
+\end{equation}
+Newton's second law therefore becomes
+\begin{equation}
+\bm F^{K}=m\begin{bmatrix}
+\dot V\\V\dot\chi\cos\gamma\\-V\dot\gamma
+\end{bmatrix}.
+\label{eq:trajectory_newton_force}
+\end{equation}
+
+The total external force comprises gravitational, aerodynamic, and propulsive
+contributions. With the adopted body-axis force convention, these are
+\begin{align}
+\bm F_G^{K}
+&=m\bm C_I^{K}\begin{bmatrix}0\\0\\g\end{bmatrix},
+\label{eq:gravity_force_k}\\
+\bm F_A^{K}
+&=\bm C_B^{K}\begin{bmatrix}-A\\Y\\-N\end{bmatrix},
+\label{eq:aero_force_k}\\
+\bm F_T^{K}
+&=\bm C_B^{K}\begin{bmatrix}T\\0\\0\end{bmatrix}.
+\label{eq:thrust_force_k}
+\end{align}
+Here $\bm C_I^{K}$ and $\bm C_B^{K}$ are direction-cosine matrices
+transforming components from NED and body frames into $K$, respectively.
+Thus, the translational force balance is
+\begin{equation}
+\boxed{\;
+ m\bm C_I^{K}\begin{bmatrix}0\\0\\g\end{bmatrix}
+ +\bm C_B^{K}\begin{bmatrix}-A\\Y\\-N\end{bmatrix}
+ +\bm C_B^{K}\begin{bmatrix}T\\0\\0\end{bmatrix}
+ =m\begin{bmatrix}
+\dot V\\V\dot\chi\cos\gamma\\-V\dot\gamma
+\end{bmatrix}.\;}
+\label{eq:trajectory_force_balance}
+\end{equation}
+% NOTE: The gravity term includes m, which was missing in one intermediate
+% equation of the original draft. All terms above have force units (N).
+% TODO: Insert exact DCM expressions for C_I^K and C_B^K if desired.
+
+\subsubsection{Aerodynamic and Propulsive Forces}
+\label{sec:rigid_body_applied_forces}
+
+In the supplied model, the body-axis aerodynamic force magnitudes are
+represented by
+\begin{align}
+A&=\left(C_{A,0}+C_{A,\alpha^2}\alpha^2 + C_{A,\beta^2}\beta^2\right)
+   \frac{\rho V_{\mathrm{air}}^2S_{\mathrm{ref}}}{2},
+\label{eq:axial_force_6dof}\\
+Y&=\left(C_{Y,\beta}\beta\right)
+   \frac{\rho V_{\mathrm{air}}^2S_{\mathrm{ref}}}{2},
+\label{eq:side_force_6dof}\\
+N&=\left(C_{N,\alpha}\alpha\right)
+   \frac{\rho V_{\mathrm{air}}^2S_{\mathrm{ref}}}{2}.
+\label{eq:normal_force_6dof}
+\end{align}
+The aerodynamic angles $\alpha$ and $\beta$ are computed from the
+\emph{air-relative} velocity, as described in
+Section~\ref{sec:air_relative_velocity}.
+
+For a common thrust coefficient $C_T$ and propeller diameter $D_p$, the
+total propulsive force is
+\begin{equation}
+T=C_T\rho D_p^4\left(n_1^2+n_2^2+n_3^2+n_4^2\right).
+\label{eq:total_thrust_6dof}
+\end{equation}
+The rotor speeds $n_i$ in Equation~\eqref{eq:total_thrust_6dof}
+are understood as the speeds after the saturation operation described in
+Equation~\eqref{eq:rotor_speed_saturation}.
+
+\subsubsection{Attitude Kinematics Relative to the Trajectory Frame}
+\label{sec:trajectory_attitude_equations}
+
+In this representation, the orientation of the body frame relative to the
+trajectory frame is parameterized by three angles $\alpha$, $\beta$, and
+$\mu$. The body angular velocity relative to the inertial frame is the sum
+\begin{equation}
+\bm\omega_{B/I}^{B}
+=\bm\omega_{K/I}^{B}+\bm\omega_{B/K}^{B},
+\label{eq:body_angular_velocity_decomposition}
+\end{equation}
+where $\bm\omega_{K/I}^{B}$ denotes the angular velocity of frame $K$
+relative to $I$, resolved in $B$, and $\bm\omega_{B/K}^{B}$ denotes the
+angular velocity of frame $B$ relative to $K$, also resolved in $B$.
+
+The first contribution is obtained from Equation~\eqref{eq:trajectory_angular_velocity}:
+\begin{equation}
+\bm\omega_{K/I}^{B}=\bm C_K^{B}
+\begin{bmatrix}
+-\dot\chi\sin\gamma\\\dot\gamma\\\dot\chi\cos\gamma
+\end{bmatrix}.
+\label{eq:omega_k_in_body}
+\end{equation}
+Its components can be written as follows (with $\sin$ and $\cos$
+denoting the trigonometric functions of the stated angles):
+\begin{align}
+\omega_{K,x}^{B}
+={}&\dot\gamma(\sin\alpha\sin\mu-\cos\alpha\cos\mu\sin\beta)
+\nonumber\\
+&-\dot\chi\cos\gamma(\cos\mu\sin\alpha
+      +\cos\alpha\sin\beta\sin\mu)
+ -\dot\chi\cos\alpha\cos\beta\sin\gamma,
+\label{eq:omega_k_body_x}\\
+\omega_{K,y}^{B}
+={}&\dot\gamma\cos\beta\cos\mu
+ -\dot\chi\sin\beta\sin\gamma
+ +\dot\chi\cos\beta\cos\gamma\sin\mu,
+\label{eq:omega_k_body_y}\\
+\omega_{K,z}^{B}
+={}&\dot\chi\cos\gamma(\cos\alpha\cos\mu
+       -\sin\alpha\sin\beta\sin\mu)
+\nonumber\\
+&-\dot\gamma(\cos\alpha\sin\mu
+       +\cos\mu\sin\alpha\sin\beta)
+ -\dot\chi\cos\beta\sin\alpha\sin\gamma.
+\label{eq:omega_k_body_z}
+\end{align}
+
+The relative body/trajectory angular velocity is composed of a rotation
+at rate $\dot\alpha$ about the body $Y$ axis, a rotation at rate
+$-\dot\beta$ about the intermediate stability-frame $Z$ axis, and a
+rotation at rate $\dot\mu$ about the wind-frame $X$ axis:
+\begin{align}
+\bm\omega_{B/K}^{B}
+&=\begin{bmatrix}0\\\dot\alpha\\0\end{bmatrix}
+ +\bm C_S^{B}\begin{bmatrix}0\\0\\-\dot\beta\end{bmatrix}
+ +\bm C_W^{B}\begin{bmatrix}\dot\mu\\0\\0\end{bmatrix}
+\nonumber\\
+&=\begin{bmatrix}
+\dot\beta\sin\alpha+\dot\mu\cos\alpha\cos\beta\\
+\dot\alpha+\dot\mu\sin\beta\\
+-\dot\beta\cos\alpha+\dot\mu\sin\alpha\cos\beta
+\end{bmatrix}.
+\label{eq:omega_body_relative_k}
+\end{align}
+Here $\bm C_S^B$ and $\bm C_W^B$ transform stability- and wind-frame
+components into body-frame components.
+
+Writing $\bm\omega_{B/I}^{B}=[P,\ Q,\ R]^{\mathsf T}$ and combining
+Equations~\eqref{eq:omega_k_in_body} and
+\eqref{eq:omega_body_relative_k}, the following three relationships
+are obtained:
+\begin{align}
+P\cos\alpha+R\sin\alpha
+={}&\dot\mu\cos\beta
+  -\dot\chi\cos\beta\sin\gamma
+\nonumber\\
+&-\dot\gamma\cos\mu\sin\beta
+  -\dot\chi\cos\gamma\sin\beta\sin\mu,
+\label{eq:attitude_intermediate_first}\\
+Q
+={}&\dot\gamma\cos\beta\cos\mu
+   -\dot\chi\sin\beta\sin\gamma
+\nonumber\\
+&+\dot\chi\cos\beta\cos\gamma\sin\mu
+  +\dot\alpha+\dot\mu\sin\beta,
+\label{eq:attitude_intermediate_second}\\
+P\sin\alpha-R\cos\alpha
+={}&\dot\beta+\dot\gamma\sin\mu
+   -\dot\chi\cos\gamma\cos\mu.
+\label{eq:attitude_intermediate_third}
+\end{align}
+Solving for the attitude-angle rates gives
+\begin{align}
+\dot\mu
+={}&\frac{P\cos\alpha+R\sin\alpha}{\cos\beta}
++\dot\chi\sin\gamma
+\nonumber\\
+&+\tan\beta\left(\dot\gamma\cos\mu
+          +\dot\chi\cos\gamma\sin\mu\right),
+\label{eq:mu_dot}\\
+\dot\alpha
+={}&Q-\tan\beta(P\cos\alpha+R\sin\alpha)
+\nonumber\\
+&-\frac{\dot\gamma\cos\mu
++\dot\chi\cos\gamma\sin\mu}{\cos\beta},
+\label{eq:alpha_dot}\\
+\dot\beta
+={}&-\dot\gamma\sin\mu
++\dot\chi\cos\gamma\cos\mu
++P\sin\alpha-R\cos\alpha.
+\label{eq:beta_dot}
+\end{align}
+These expressions are defined where $\cos\beta\neq0$.
+% IMPORTANT MODEL-CONVENTION CHECK:
+% Alpha and beta in the above attitude kinematics must parameterize the
+% orientation of BODY relative to the GROUND-VELOCITY trajectory frame K.
+% Aerodynamic alpha/beta were defined using AIR-RELATIVE velocity instead.
+% Under nonzero wind those angles generally differ: confirm whether the
+% attitude kinematics use distinct kinematic angles or zero-wind conditions.
+
+\subsubsection{Rotational Moment Equations in the Body Frame}
+\label{sec:rigid_body_moment_equations}
+
+The rotational equations of motion are expressed in the body-fixed frame,
+where the inertia tensor $\bm J^{B}$ is constant under the rigid-body
+assumption. The standard Euler equation is
+\begin{equation}
+\dot{\bm\omega}_{B/I}^{B}
+=(\bm J^{B})^{-1}\!\left[
+\bm M^{B}-\bm\omega_{B/I}^{B}\times
+ (\bm J^{B}\bm\omega_{B/I}^{B})\right].
+\label{eq:euler_rotational_equation_6dof}
+\end{equation}
+The total applied moment vector is
+\begin{equation}
+\bm M^{B}
+=\begin{bmatrix}\widetilde L\\\widetilde M\\\widetilde N\end{bmatrix}
+=\begin{bmatrix}
+\widetilde L_{\mathrm{aero}}+\widetilde L_{\mathrm{rotor}}\\
+\widetilde M_{\mathrm{aero}}+\widetilde M_{\mathrm{rotor}}\\
+\widetilde N_{\mathrm{aero}}+\widetilde N_{\mathrm{rotor}}
+\end{bmatrix}.
+\label{eq:total_body_moment_6dof}
+\end{equation}
+
+\paragraph{Aerodynamic moments.}
+The model uses the following aerodynamic moment expressions:
+\begin{align}
+\widetilde L_{\mathrm{aero}}
+&=\left(C_{\widetilde L,\alpha_t}\alpha_t
+ +C_{\widetilde L,p}\frac{L_{\mathrm{ref}}}{V_{\mathrm{air}}}P\right)
+ \frac{\rho V_{\mathrm{air}}^2 S_{\mathrm{ref}}L_{\mathrm{ref}}}{2},
+\label{eq:aerodynamic_roll_moment_6dof}\\
+\widetilde M_{\mathrm{aero}}
+&=\left(C_{\widetilde M,\alpha}\alpha
+ +C_{\widetilde M,q}\frac{L_{\mathrm{ref}}}{V_{\mathrm{air}}}Q\right)
+ \frac{\rho V_{\mathrm{air}}^2 S_{\mathrm{ref}}L_{\mathrm{ref}}}{2},
+\label{eq:aerodynamic_pitch_moment_6dof}\\
+\widetilde N_{\mathrm{aero}}
+&=\left(C_{\widetilde N,\beta}\beta
+ +C_{\widetilde N,r}\frac{L_{\mathrm{ref}}}{V_{\mathrm{air}}}R\right)
+ \frac{\rho V_{\mathrm{air}}^2 S_{\mathrm{ref}}L_{\mathrm{ref}}}{2}.
+\label{eq:aerodynamic_yaw_moment_6dof}
+\end{align}
+Here $\alpha_t$ denotes the spatial angle-of-attack quantity used in the
+rolling-moment model, and $P,Q,R$ are the body angular rates. The symbols
+$C_{\widetilde L,p}$, $C_{\widetilde M,q}$, and
+$C_{\widetilde N,r}$ distinguish the three rotational-rate terms; they
+stand for the coefficients originally written generically as
+$C^{\widetilde\omega}$ in the working derivation.
+
+% TODO: IMPORTANT: The author has not measured the aerodynamic roll moment
+% due to spatial AoA nor the roll/pitch/yaw rate damping derivatives in CFD.
+% These terms are left SYMBOLIC; specify how they are treated in the actual
+% numerical simulation. Do not silently assume measured numerical values.
+% TODO: Define alpha_t and the dimensional scaling of each damping term.
+
+\paragraph{Rotor moments.}
+For the rotor numbering and signs adopted in the model, the total reaction-
+torque and thrust-arm moments are written as
+\begin{align}
+\widetilde L_{\mathrm{rotor}}
+&=C_{\tau}\rho D_p^5
+ \left(-n_1^2+n_2^2+n_3^2-n_4^2\right),
+\label{eq:roll_rotor_moment_6dof}\\
+\widetilde M_{\mathrm{rotor}}
+&=C_T\rho D_p^4 b_{\mathrm{pitch}}
+ \left(n_3^2+n_4^2-n_1^2-n_2^2\right),
+\label{eq:pitch_rotor_moment_6dof}\\
+\widetilde N_{\mathrm{rotor}}
+&=C_T\rho D_p^4 b_{\mathrm{yaw}}
+ \left(n_2^2+n_4^2-n_1^2-n_3^2\right).
+\label{eq:yaw_rotor_moment_6dof}
+\end{align}
