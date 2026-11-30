@@ -9,8 +9,7 @@
 \label{sec:trajectory_force_equations}
 
 The translational equations of motion are formulated in the trajectory frame
-$K$, whose longitudinal axis is aligned with the ground-relative velocity.
-The transport theorem relates the inertial time derivative of velocity to its
+$K$, the transport theorem relates the inertial time derivative of velocity to its
 derivative in the rotating trajectory frame:
 \begin{equation}
 \left(\frac{\mathrm{d}\bm V}{\mathrm{d}t}\right)_{I}^{K}
@@ -20,8 +19,7 @@ derivative in the rotating trajectory frame:
 \label{eq:trajectory_transport_theorem}
 \end{equation}
 Here, $\bm\omega_{K/I}^{K}$ denotes the angular velocity of frame $K$
-relative to the inertial frame $I$ expressed in $K$, and $\bm V^{K}$
-is the ground-relative velocity expressed in $K$.
+relative to the inertial frame $I$ expressed in $K$.
 
 The trajectory frame rotates through the flight-path angle $\gamma$ about
 its $Y_K$ axis and through the heading angle $\chi$ about the NED vertical
@@ -60,7 +58,7 @@ Newton's second law therefore becomes
 \end{equation}
 
 The total external force comprises gravitational, aerodynamic, and propulsive
-contributions. With the adopted body-axis force convention, these are
+contributions, these are
 \begin{align}
 \bm F_G^{K}
 &=m\bm C_I^{K}\begin{bmatrix}0\\0\\g\end{bmatrix},
@@ -74,7 +72,7 @@ contributions. With the adopted body-axis force convention, these are
 \end{align}
 Here $\bm C_I^{K}$ and $\bm C_B^{K}$ are direction-cosine matrices
 transforming components from NED and body frames into $K$, respectively.
-Thus, the translational force balance is
+Thus, Newton's second law in the trajectory frame is expressed as
 \begin{equation}
 \boxed{\;
  m\bm C_I^{K}\begin{bmatrix}0\\0\\g\end{bmatrix}
@@ -85,14 +83,11 @@ Thus, the translational force balance is
 \end{bmatrix}.\;}
 \label{eq:trajectory_force_balance}
 \end{equation}
-% NOTE: The gravity term includes m, which was missing in one intermediate
-% equation of the original draft. All terms above have force units (N).
-% TODO: Insert exact DCM expressions for C_I^K and C_B^K if desired.
 
 \subsubsection{Aerodynamic and Propulsive Forces}
 \label{sec:rigid_body_applied_forces}
 
-In the supplied model, the body-axis aerodynamic force magnitudes are
+In the supplied model, the  aerodynamic forces projected onto body-axis are
 represented by
 \begin{align}
 A&=\left(C_{A,0}+C_{A,\alpha^2}\alpha^2 + C_{A,\beta^2}\beta^2\right)
@@ -115,9 +110,6 @@ total propulsive force is
 T=C_T\rho D_p^4\left(n_1^2+n_2^2+n_3^2+n_4^2\right).
 \label{eq:total_thrust_6dof}
 \end{equation}
-The rotor speeds $n_i$ in Equation~\eqref{eq:total_thrust_6dof}
-are understood as the speeds after the saturation operation described in
-Equation~\eqref{eq:rotor_speed_saturation}.
 
 \subsubsection{Attitude Kinematics Relative to the Trajectory Frame}
 \label{sec:trajectory_attitude_equations}
@@ -142,8 +134,7 @@ The first contribution is obtained from Equation~\eqref{eq:trajectory_angular_ve
 \end{bmatrix}.
 \label{eq:omega_k_in_body}
 \end{equation}
-Its components can be written as follows (with $\sin$ and $\cos$
-denoting the trigonometric functions of the stated angles):
+Its components can be written as follows:
 \begin{align}
 \omega_{K,x}^{B}
 ={}&\dot\gamma(\sin\alpha\sin\mu-\cos\alpha\cos\mu\sin\beta)
@@ -233,12 +224,6 @@ Solving for the attitude-angle rates gives
 \label{eq:beta_dot}
 \end{align}
 These expressions are defined where $\cos\beta\neq0$.
-% IMPORTANT MODEL-CONVENTION CHECK:
-% Alpha and beta in the above attitude kinematics must parameterize the
-% orientation of BODY relative to the GROUND-VELOCITY trajectory frame K.
-% Aerodynamic alpha/beta were defined using AIR-RELATIVE velocity instead.
-% Under nonzero wind those angles generally differ: confirm whether the
-% attitude kinematics use distinct kinematic angles or zero-wind conditions.
 
 \subsubsection{Rotational Moment Equations in the Body Frame}
 \label{sec:rigid_body_moment_equations}
@@ -287,15 +272,7 @@ The model uses the following aerodynamic moment expressions:
 Here $\alpha_t$ denotes the spatial angle-of-attack quantity used in the
 rolling-moment model, and $P,Q,R$ are the body angular rates. The symbols
 $C_{\widetilde L,p}$, $C_{\widetilde M,q}$, and
-$C_{\widetilde N,r}$ distinguish the three rotational-rate terms; they
-stand for the coefficients originally written generically as
-$C^{\widetilde\omega}$ in the working derivation.
-
-% TODO: IMPORTANT: The author has not measured the aerodynamic roll moment
-% due to spatial AoA nor the roll/pitch/yaw rate damping derivatives in CFD.
-% These terms are left SYMBOLIC; specify how they are treated in the actual
-% numerical simulation. Do not silently assume measured numerical values.
-% TODO: Define alpha_t and the dimensional scaling of each damping term.
+$C_{\widetilde N,r}$ stand for the roll-, pitch-, and yaw-rate damping derivatives, respectively.
 
 \paragraph{Rotor moments.}
 For the rotor numbering and signs adopted in the model, the total reaction-

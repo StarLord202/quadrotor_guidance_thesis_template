@@ -24,8 +24,7 @@ obtained using computational fluid dynamics (CFD), and a six-degree-of-freedom
 
 Two nonlinear dynamics implementations were developed in MATLAB/Simulink.
 The first uses independently written equations of motion. The second employs
-the Aerospace Blockset \emph{6DOF (Quaternion)} block. Their responses were
-compared as an implementation-consistency check.
+the Aerospace Blockset \emph{6DOF (Quaternion)} block.
 
 \section{UAV Configuration and Modeling Assumptions}
 \label{sec:uav_configuration}
@@ -36,24 +35,18 @@ compared as an implementation-consistency check.
 The investigated vehicle is a quadrotor with four propulsive units arranged in
 an X-configuration. The rotors are numbered I--IV in the supplied vehicle
 diagram. The signs shown next to the rotors identify their respective rotation
-directions according to the adopted rotor-rotation convention. Opposite
-rotation directions are used among the four rotors
+directions according to the adopted rotor-rotation convention.
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.78\textwidth]{figures/rotor_layout.png}
     \caption{Quadrotor rotor arrangement and rotation-direction signs, as
-    specified for the investigated vehicle. The body-axis convention is defined
-    separately in Section~\ref{sec:frame_definitions}.}
+    specified for the investigated vehicle.}
     \label{fig:rotor_layout}
 \end{figure}
-
-The body-fixed longitudinal axis is directed from the tail toward the nose,
-the lateral axis from the left side toward the right side, and the vertical
-axis from the top toward the bottom of the vehicle. The origin used in the
-dynamic model is taken at the center of gravity (CG). The rotor
+The rotor
 positions are represented with two lever-arm measurements per rotor, referred
-to here as the \emph{pitch-plane} and \emph{yaw-plane} arms.
+to here as the \emph{pitch-plane} and \emph{yaw-plane} arms, they represent the distances from the center of gravity to the rotor in the pitch and yaw planes.
 
 \begin{table}[htbp]
 \centering
@@ -110,11 +103,6 @@ The propulsion model uses rotor rotational speed as its input. Rotor-speed
 saturation is included, while motor dynamics and actuator response lag are
 neglected, gyroscopic effects due to rotor rotations are also neglected. Thus, each rotor is assumed to attain its requested speed
 instantaneously whenever the command is within the allowable range.
-
-The aerodynamic loading is represented by a approximation of
-nondimensional coefficients with respect to the aerodynamic angle of attack and
-sideslip angle, constructed from the CFD sweeps described in
-Section~\ref{sec:cfd}.
 
 \section{Coordinate Frames and Transformations}
 \label{sec:coordinate_frames}
@@ -220,8 +208,7 @@ trajectory frame. The wind disturbance is specified in NED coordinates as
 \label{eq:wind_ned}
 \end{equation}
 The ground-relative velocity, whose magnitude is $V_K$, is transformed from
-the trajectory frame to body coordinates. The NED wind vector is transformed
-separately, and the air-relative velocity is obtained by subtraction:
+the trajectory frame to body coordinates and the air-relative velocity is obtained by subtraction:
 \begin{equation}
 \bm{v}_{a}^{B}
 =\bm{R}_{K\rightarrow B}
@@ -287,8 +274,7 @@ Sideslip angle $\beta$ & $0^\circ$ & $0^\circ$ to $+10^\circ$, step $2^\circ$ \\
 \label{sec:cfd_outputs}
 
 For every CFD operating condition, three body-axis aerodynamic force
-components and three corresponding moment components were recorded. To match
-the rigid-body force balance, the axial, side, and normal forces are denoted
+components and three corresponding moment components were recorded. The axial, side, and normal forces are denoted
 $A$, $Y$, and $N$, respectively. In the adopted forward--right--down body
 frame, the aerodynamic force vector is
 \begin{equation}
@@ -297,8 +283,7 @@ frame, the aerodynamic force vector is
 \end{equation}
 The aerodynamic rolling, pitching, and yawing moments are denoted
 $\widetilde L$, $\widetilde M$, and $\widetilde N$. The CFD moments were
-originally evaluated about the \emph{nose tip}; the equations of motion
-require moments referenced to the center of gravity.
+originally evaluated about the \emph{nose tip}.
 
 To transfer the CFD moment to the CG, the known nose-to-CG displacement is
 used:
@@ -313,9 +298,7 @@ used:
 \subsection{Nondimensional Coefficients and Linear Approximation}
 \label{sec:cfd_coefficients}
 
-The nose-reference correction is performed before the aerodynamic moments
-are nondimensionalized. Using the reference area $S_{\mathrm{ref}}$ and
-reference length $L_{\mathrm{ref}}$
+Using the reference area $S_{\mathrm{ref}}$
 the dynamic pressure at the CFD operating point is
 \begin{equation}
 \bar q_{\mathrm{CFD}}=\frac12\rho V_{\infty}^2.
@@ -336,8 +319,7 @@ axial--side--normal and roll--pitch--yaw notation as the equations of motion:
 Here $C_A$, $C_Y$, and $C_N$ are the axial, side, and normal force
 coefficients, while $C_{\widetilde L}$, $C_{\widetilde M}$, and
 $C_{\widetilde N}$ are the rolling-, pitching-, and yawing-moment
-coefficients about the center of gravity. The signs of the dimensional
-body-axis force components follow Equation~\eqref{eq:cfd_body_force_convention}.
+coefficients about the center of gravity.
 
 In the implemented aerodynamic model, moment coefficients, the side-force coefficient, and the normal-force coefficient are approximated as linear functions of angle of attack and sideslip. The axial-force coefficient is approximated as a quadratic function of these angles.
 \begin{equation}
@@ -504,9 +486,7 @@ Q_i=C_{Q,i}\,\rho\,n_{i,\mathrm{sat}}^2 D_p^5.
 \label{eq:rotor_reaction_torque}
 \end{equation}
 Here $C_{T,i}$ and $C_{Q,i}$ are the thrust and torque coefficients,
-respectively; $\rho$ is air density and $D_p$ is propeller diameter. The
-rotation-direction signs are given by Figure~\ref{fig:rotor_layout}.
-
+respectively; $\rho$ is air density and $D_p$ is propeller diameter.
 To obtain thrust and torque coefficients real test data for APC prop was used. Linear interpolation was used to calculate those coefficients for reference speed of 90 m/s. 
 
 Rotor saturation is applied to individual speed commands:
@@ -517,8 +497,7 @@ n_{i,\mathrm{sat}}=
 \label{eq:rotor_speed_saturation}
 \end{equation}
 The rotor speeds are otherwise treated as instantaneous inputs; motor
-dynamics and lag are neglected. The saturation bounds and rotor aerodynamic
-coefficients have been reserved for numerical completion.
+dynamics and lag are neglected.
 
 \begin{table}[htbp]
 \centering
