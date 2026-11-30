@@ -112,8 +112,8 @@ instantaneously whenever the command is within the allowable range.
 
 In the notation adopted below, superscripts identify
 the frame in which vector components are resolved. A transformation matrix
-$\bm{R}_{A\rightarrow B}$ maps vector components from frame $A$ to frame $B$:
-$\bm{v}^{B}=\bm{R}_{A\rightarrow B}\bm{v}^{A}$.
+$\bm{C}_{A\rightarrow B}$ maps vector components from frame $A$ to frame $B$:
+$\bm{v}^{B}=\bm{C}_{A\rightarrow B}\bm{v}^{A}$.
 
 \begin{table}[htbp]
 \centering
@@ -145,31 +145,10 @@ The kinematic velocity frame shares the longitudinal axis of the trajectory
 frame but is rotated around that axis by the \emph{kinematic roll angle}. A
 positive kinematic roll follows the standard right-hand-rule convention. Its
 vertical axis is selected to lie in the specified vehicle symmetry plane
-associated with the lift direction. A further stability-frame transformation
-provides an intermediate step in expressing the motion in body coordinates.
-
+associated with the lift direction. A further stability-frame transformation provides an intermediate step in
+expressing the motion in body coordinates.
 \subsection{Ground-Velocity Frame Transformation}
 \label{sec:ground_frames}
-
-The sequence of frames used in the ground-relative kinematics is
-\begin{equation}
-N \longrightarrow K \longrightarrow V \longrightarrow S
-\longrightarrow B.
-\label{eq:ground_frame_sequence}
-\end{equation}
-The corresponding composition of component transformations may be represented
-as
-\begin{equation}
-\bm{R}_{N\rightarrow B}
-=\bm{R}_{S\rightarrow B}
- \bm{R}_{V\rightarrow S}
- \bm{R}_{K\rightarrow V}
- \bm{R}_{N\rightarrow K}.
-\label{eq:frame_transform_chain}
-\end{equation}
-The individual rotation matrices, angle signs, and precise construction of the
-intermediate stability frame are deliberately reserved for the verified
-implementation equations.
 
 The three successive frame relationships are illustrated separately in
 Figures~\ref{fig:k_to_ned}, \ref{fig:k_to_kinematic}, and
@@ -197,6 +176,93 @@ Figures~\ref{fig:k_to_ned}, \ref{fig:k_to_kinematic}, and
 \end{figure}
 \FloatBarrier
 
+The transformations illustrated above are defined by the following direction-cosine matrices.
+
+The sequence of frames used in the ground-relative kinematics is
+\begin{equation}
+N \longrightarrow K \longrightarrow V \longrightarrow S
+\longrightarrow B.
+\label{eq:ground_frame_sequence}
+\end{equation}
+Using the heading angle $\chi$ and flight-path angle $\gamma$, the
+component-rotation matrices about the NED $Z$ axis and the intermediate
+$Y$ axis are
+\begin{align}
+\bm C_z(\chi) &=
+\begin{bmatrix}
+\cos\chi & \sin\chi & 0\\
+-\sin\chi & \cos\chi & 0\\
+0 & 0 & 1
+\end{bmatrix},
+\label{eq:heading_rotation_matrix}\\[4pt]
+\bm C_y(\gamma) &=
+\begin{bmatrix}
+\cos\gamma & 0 & -\sin\gamma\\
+0 & 1 & 0\\
+\sin\gamma & 0 & \cos\gamma
+\end{bmatrix}.
+\label{eq:flight_path_rotation_matrix}
+\end{align}
+The direction-cosine matrix from NED to the trajectory frame $K$ is therefore
+\begin{equation}
+\bm C_{N\rightarrow K}
+=\bm C_y(\gamma)\bm C_z(\chi).
+\label{eq:ned_to_trajectory_matrix}
+\end{equation}
+
+The trajectory-to-kinematic transformation is a rotation about the common
+longitudinal axis through the kinematic roll angle $\mu$:
+\begin{equation}
+\bm C_{K\rightarrow V} =
+\begin{bmatrix}
+1 & 0 & 0\\
+0 & \cos\mu & \sin\mu\\
+0 & -\sin\mu & \cos\mu
+\end{bmatrix}.
+\label{eq:trajectory_to_kinematic_matrix}
+\end{equation}
+
+The kinematic velocity frame $V$ is then transformed into the stability
+frame $S$ by a rotation involving the sideslip \emph{kinematic} angle
+$\beta_k$ about their common $Z$ axis. The stability-to-body transformation
+uses the \emph{kinematic} angle of attack $\alpha_k$ about the common $Y$
+axis.
+\begin{align}
+\bm C_{V\rightarrow S} &=
+\begin{bmatrix}
+\cos\beta_k & -\sin\beta_k & 0\\
+\sin\beta_k & \cos\beta_k & 0\\
+0 & 0 & 1
+\end{bmatrix},
+\label{eq:kinematic_to_stability_matrix}\\[4pt]
+\bm C_{S\rightarrow B} &=
+\begin{bmatrix}
+\cos\alpha_k & 0 & -\sin\alpha_k\\
+0 & 1 & 0\\
+\sin\alpha_k & 0 & \cos\alpha_k
+\end{bmatrix}.
+\label{eq:stability_to_body_matrix}
+\end{align}
+In particular, the $Z$ axes of $V$ and $S$ coincide, whereas the $Y$
+axes of $S$ and $B$ coincide. The complete transformation from trajectory
+to body coordinates is
+\begin{equation}
+\bm C_{K\rightarrow B}
+=\bm C_{S\rightarrow B}
+ \bm C_{V\rightarrow S}
+ \bm C_{K\rightarrow V}.
+\label{eq:trajectory_to_body_matrix}
+\end{equation}
+Combining all transformations gives
+\begin{equation}
+\bm C_{N\rightarrow B}
+=\bm C_{S\rightarrow B}
+ \bm C_{V\rightarrow S}
+ \bm C_{K\rightarrow V}
+ \bm C_{N\rightarrow K}.
+\label{eq:frame_transform_chain}
+\end{equation}
+
 \subsection{Air-Relative Velocity and Aerodynamic Angles}
 \label{sec:air_relative_velocity}
  When wind is
@@ -208,12 +274,13 @@ trajectory frame. The wind disturbance is specified in NED coordinates as
 \label{eq:wind_ned}
 \end{equation}
 The ground-relative velocity, whose magnitude is $V_K$, is transformed from
-the trajectory frame to body coordinates and the air-relative velocity is obtained by subtraction:
+the trajectory frame to body coordinates. The NED wind vector is transformed
+separately, and the air-relative velocity is obtained by subtraction:
 \begin{equation}
 \bm{v}_{a}^{B}
-=\bm{R}_{K\rightarrow B}
+=\bm{C}_{K\rightarrow B}
 \begin{bmatrix}V_K\\0\\0\end{bmatrix}
--\bm{R}_{N\rightarrow B}\bm{w}^{N}
+-\bm{C}_{N\rightarrow B}\bm{w}^{N}
 =\begin{bmatrix}u_a\\v_a\\w_a\end{bmatrix}.
 \label{eq:body_air_velocity}
 \end{equation}
@@ -227,6 +294,7 @@ V_a&=\sqrt{u_a^2+v_a^2+w_a^2},
 \beta&=\operatorname{atan2}\!\left(v_a,\sqrt{u_a^2+w_a^2}\right).
 \label{eq:beta_def}
 \end{align}
+
 
 \section{Aerodynamic Modeling Using CFD}
 \label{sec:cfd}
