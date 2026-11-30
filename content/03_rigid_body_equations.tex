@@ -291,3 +291,81 @@ torque and thrust-arm moments are written as
  \left(n_2^2+n_4^2-n_1^2-n_3^2\right).
 \label{eq:yaw_rotor_moment_6dof}
 \end{align}
+
+
+\subsubsection{Complete Nonlinear Equations of Motion}
+\label{sec:complete_nonlinear_equations}
+
+The total force expressed in the trajectory frame is
+\begin{equation}
+\bm F_{\Sigma}^{K}
+= m\bm C_{N\rightarrow K}
+\begin{bmatrix}0\\0\\g\end{bmatrix}
++\bm C_{B\rightarrow K}
+\begin{bmatrix}T-A\\Y\\-N\end{bmatrix}.
+\label{eq:total_force_trajectory}
+\end{equation}
+
+The ground-relative translational dynamics in trajectory frame $K$ are
+\begin{equation}
+\begin{aligned}
+\dot V &= \frac{[\bm F_{\Sigma}^{K}]_1}{m},\\[6pt]
+\dot\chi &= \frac{[\bm F_{\Sigma}^{K}]_2}{mV\cos\gamma},\\[6pt]
+\dot\gamma &= -\frac{[\bm F_{\Sigma}^{K}]_3}{mV}.
+\end{aligned}
+\label{eq:nonlinear_trajectory_translational}
+\end{equation}
+
+The body attitude relative to the trajectory frame is propagated using
+\begin{equation}
+\begin{aligned}
+\dot\mu
+&=\frac{P\cos\alpha_k+R\sin\alpha_k}{\cos\beta_k}
+  +\dot\chi\sin\gamma
+  +\tan\beta_k\left(\dot\gamma\cos\mu
+                       +\dot\chi\cos\gamma\sin\mu\right),\\[6pt]
+\dot\alpha
+&=Q-\tan\beta_k\left(P\cos\alpha_k+R\sin\alpha_k\right)
+  -\frac{\dot\gamma\cos\mu
+          +\dot\chi\cos\gamma\sin\mu}{\cos\beta_k},\\[6pt]
+\dot\beta
+&=-\dot\gamma\sin\mu
+  +\dot\chi\cos\gamma\cos\mu
+  +P\sin\alpha_k-R\cos\alpha_k.
+\end{aligned}
+\label{eq:nonlinear_attitude_kinematics}
+\end{equation}
+
+The body-frame rotational dynamics are
+\begin{equation}
+\begin{bmatrix}\dot P\\\dot Q\\\dot R\end{bmatrix}
+=(\bm J^B)^{-1}
+\left(
+\begin{bmatrix}
+\widetilde L\\\widetilde M\\\widetilde N
+\end{bmatrix}
+-\begin{bmatrix}P\\Q\\R\end{bmatrix}
+\times\left(\bm J^B\begin{bmatrix}P\\Q\\R\end{bmatrix}\right)
+\right).
+\label{eq:nonlinear_body_rotational}
+\end{equation}
+
+The inertial position is propagated using
+\begin{equation}
+\begin{bmatrix}
+\dot X_N\\\dot Y_N\\\dot Z_N
+\end{bmatrix}
+=\bm C_{K\rightarrow N}\begin{bmatrix}V\\0\\0\end{bmatrix}.
+\label{eq:nonlinear_position}
+\end{equation}
+
+The body attitude relative to the NED frame is propagated using
+\begin{equation}
+\begin{aligned}
+\dot\Phi &= P + \tan\Theta\left(Q\sin\Phi+R\cos\Phi\right),\\[6pt]
+\dot\Theta &= Q\cos\Phi-R\sin\Phi,\\[6pt]
+\dot\Psi &= \frac{Q\sin\Phi+R\cos\Phi}{\cos\Theta}.
+\end{aligned}
+\label{eq:nonlinear_euler_kinematics}
+\end{equation}
+
