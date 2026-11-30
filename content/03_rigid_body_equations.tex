@@ -90,17 +90,17 @@ Thus, Newton's second law in the trajectory frame is expressed as
 In the supplied model, the  aerodynamic forces projected onto body-axis are
 represented by
 \begin{align}
-A&=\left(C_{A,0}+C_{A,\alpha^2}\alpha^2 + C_{A,\beta^2}\beta^2\right)
+A&=\left(C_{A,0}+C_{A,\alpha^2}\alpha_a^2 + C_{A,\beta^2}\beta_a^2\right)
    \frac{\rho V_{\mathrm{air}}^2S_{\mathrm{ref}}}{2},
 \label{eq:axial_force_6dof}\\
-Y&=\left(C_{Y,\beta}\beta\right)
+Y&=\left(C_{Y,\beta}\beta_a\right)
    \frac{\rho V_{\mathrm{air}}^2S_{\mathrm{ref}}}{2},
 \label{eq:side_force_6dof}\\
-N&=\left(C_{N,\alpha}\alpha\right)
+N&=\left(C_{N,\alpha}\alpha_a\right)
    \frac{\rho V_{\mathrm{air}}^2S_{\mathrm{ref}}}{2}.
 \label{eq:normal_force_6dof}
 \end{align}
-The aerodynamic angles $\alpha$ and $\beta$ are computed from the
+The aerodynamic angles $\alpha_a$ and $\beta_a$ are computed from the
 \emph{air-relative} velocity, as described in
 Section~\ref{sec:air_relative_velocity}.
 
@@ -137,24 +137,24 @@ The first contribution is obtained from Equation~\eqref{eq:trajectory_angular_ve
 Its components can be written as follows:
 \begin{align}
 \omega_{K,x}^{B}
-={}&\dot\gamma(\sin\alpha\sin\mu-\cos\alpha\cos\mu\sin\beta)
+={}&\dot\gamma(\sin\alpha_K\sin\mu-\cos\alpha_K\cos\mu\sin\beta_K)
 \nonumber\\
-&-\dot\chi\cos\gamma(\cos\mu\sin\alpha
-      +\cos\alpha\sin\beta\sin\mu)
- -\dot\chi\cos\alpha\cos\beta\sin\gamma,
+&-\dot\chi\cos\gamma(\cos\mu\sin\alpha_K
+      +\cos\alpha_K\sin\beta_K\sin\mu)
+ -\dot\chi\cos\alpha_K\cos\beta_K\sin\gamma,
 \label{eq:omega_k_body_x}\\
 \omega_{K,y}^{B}
-={}&\dot\gamma\cos\beta\cos\mu
- -\dot\chi\sin\beta\sin\gamma
- +\dot\chi\cos\beta\cos\gamma\sin\mu,
+={}&\dot\gamma\cos\beta_K\cos\mu
+ -\dot\chi\sin\beta_K\sin\gamma
+ +\dot\chi\cos\beta_K\cos\gamma\sin\mu,
 \label{eq:omega_k_body_y}\\
 \omega_{K,z}^{B}
-={}&\dot\chi\cos\gamma(\cos\alpha\cos\mu
-       -\sin\alpha\sin\beta\sin\mu)
+={}&\dot\chi\cos\gamma(\cos\alpha_K\cos\mu
+       -\sin\alpha_K\sin\beta_K\sin\mu)
 \nonumber\\
-&-\dot\gamma(\cos\alpha\sin\mu
-       +\cos\mu\sin\alpha\sin\beta)
- -\dot\chi\cos\beta\sin\alpha\sin\gamma.
+&-\dot\gamma(\cos\alpha_K\sin\mu
+       +\cos\mu\sin\alpha_K\sin\beta_K)
+ -\dot\chi\cos\beta_K\sin\alpha_K\sin\gamma.
 \label{eq:omega_k_body_z}
 \end{align}
 
@@ -183,47 +183,47 @@ Equations~\eqref{eq:omega_k_in_body} and
 \eqref{eq:omega_body_relative_k}, the following three relationships
 are obtained:
 \begin{align}
-P\cos\alpha+R\sin\alpha
-={}&\dot\mu\cos\beta
-  -\dot\chi\cos\beta\sin\gamma
+P\cos\alpha_k+R\sin\alpha_k
+={}&\dot\mu\cos\beta_k
+  -\dot\chi\cos\beta_k\sin\gamma
 \nonumber\\
-&-\dot\gamma\cos\mu\sin\beta
-  -\dot\chi\cos\gamma\sin\beta\sin\mu,
+&-\dot\gamma\cos\mu\sin\beta_k
+  -\dot\chi\cos\gamma\sin\beta_k\sin\mu,
 \label{eq:attitude_intermediate_first}\\
 Q
-={}&\dot\gamma\cos\beta\cos\mu
-   -\dot\chi\sin\beta\sin\gamma
+={}&\dot\gamma\cos\beta_k\cos\mu
+   -\dot\chi\sin\beta_k\sin\gamma
 \nonumber\\
-&+\dot\chi\cos\beta\cos\gamma\sin\mu
-  +\dot\alpha+\dot\mu\sin\beta,
+&+\dot\chi\cos\beta_k\cos\gamma\sin\mu
+  +\dot\alpha_k+\dot\mu\sin\beta_k,
 \label{eq:attitude_intermediate_second}\\
-P\sin\alpha-R\cos\alpha
-={}&\dot\beta+\dot\gamma\sin\mu
+P\sin\alpha_k-R\cos\alpha_k
+={}&\dot\beta_k+\dot\gamma\sin\mu
    -\dot\chi\cos\gamma\cos\mu.
 \label{eq:attitude_intermediate_third}
 \end{align}
 Solving for the attitude-angle rates gives
 \begin{align}
 \dot\mu
-={}&\frac{P\cos\alpha+R\sin\alpha}{\cos\beta}
+={}&\frac{P\cos\alpha_k+R\sin\alpha_k}{\cos\beta_k}
 +\dot\chi\sin\gamma
 \nonumber\\
-&+\tan\beta\left(\dot\gamma\cos\mu
+&+\tan\beta_k\left(\dot\gamma\cos\mu
           +\dot\chi\cos\gamma\sin\mu\right),
 \label{eq:mu_dot}\\
-\dot\alpha
-={}&Q-\tan\beta(P\cos\alpha+R\sin\alpha)
+\dot\alpha_k
+={}&Q-\tan\beta_k(P\cos\alpha_k+R\sin\alpha_k)
 \nonumber\\
 &-\frac{\dot\gamma\cos\mu
-+\dot\chi\cos\gamma\sin\mu}{\cos\beta},
++\dot\chi\cos\gamma\sin\mu}{\cos\beta_k},
 \label{eq:alpha_dot}\\
-\dot\beta
+\dot\beta_k
 ={}&-\dot\gamma\sin\mu
 +\dot\chi\cos\gamma\cos\mu
-+P\sin\alpha-R\cos\alpha.
++P\sin\alpha_k-R\cos\alpha_k.
 \label{eq:beta_dot}
 \end{align}
-These expressions are defined where $\cos\beta\neq0$.
+These expressions are defined where $\cos\beta_k\neq0$.
 
 \subsubsection{Rotational Moment Equations in the Body Frame}
 \label{sec:rigid_body_moment_equations}
@@ -259,12 +259,12 @@ The model uses the following aerodynamic moment expressions:
  \frac{\rho V_{\mathrm{air}}^2 S_{\mathrm{ref}}L_{\mathrm{ref}}}{2},
 \label{eq:aerodynamic_roll_moment_6dof}\\
 \widetilde M_{\mathrm{aero}}
-&=\left(C_{\widetilde M,\alpha}\alpha
+&=\left(C_{\widetilde M,\alpha}\alpha_a
  +C_{\widetilde M,q}\frac{L_{\mathrm{ref}}}{V_{\mathrm{air}}}Q\right)
  \frac{\rho V_{\mathrm{air}}^2 S_{\mathrm{ref}}L_{\mathrm{ref}}}{2},
 \label{eq:aerodynamic_pitch_moment_6dof}\\
 \widetilde N_{\mathrm{aero}}
-&=\left(C_{\widetilde N,\beta}\beta
+&=\left(C_{\widetilde N,\beta}\beta_a
  +C_{\widetilde N,r}\frac{L_{\mathrm{ref}}}{V_{\mathrm{air}}}R\right)
  \frac{\rho V_{\mathrm{air}}^2 S_{\mathrm{ref}}L_{\mathrm{ref}}}{2}.
 \label{eq:aerodynamic_yaw_moment_6dof}
@@ -324,11 +324,11 @@ The body attitude relative to the trajectory frame is propagated using
   +\dot\chi\sin\gamma
   +\tan\beta_k\left(\dot\gamma\cos\mu
                        +\dot\chi\cos\gamma\sin\mu\right),\\[6pt]
-\dot\alpha
+\dot\alpha_k
 &=Q-\tan\beta_k\left(P\cos\alpha_k+R\sin\alpha_k\right)
   -\frac{\dot\gamma\cos\mu
           +\dot\chi\cos\gamma\sin\mu}{\cos\beta_k},\\[6pt]
-\dot\beta
+\dot\beta_k
 &=-\dot\gamma\sin\mu
   +\dot\chi\cos\gamma\cos\mu
   +P\sin\alpha_k-R\cos\alpha_k.
@@ -367,5 +367,18 @@ The body attitude relative to the NED frame is propagated using
 \dot\Psi &= \frac{Q\sin\Phi+R\cos\Phi}{\cos\Theta}.
 \end{aligned}
 \label{eq:nonlinear_euler_kinematics}
+\end{equation}
+
+The air-relative velocity, airspeed, and aerodynamic angles are
+\begin{equation}
+\begin{aligned}
+\begin{bmatrix}u_a\\v_a\\w_a\end{bmatrix}
+&=\bm C_{K\rightarrow B}\begin{bmatrix}V\\0\\0\end{bmatrix}
+ -\bm C_{N\rightarrow B}\begin{bmatrix}W_N\\W_E\\W_D\end{bmatrix},\\[6pt]
+V_{\mathrm{air}}&=\sqrt{u_a^2+v_a^2+w_a^2},\\[6pt]
+\alpha_a&=\operatorname{atan2}(w_a,u_a),\\[6pt]
+\beta_a&=\operatorname{atan2}\left(v_a,\sqrt{u_a^2+w_a^2}\right).
+\end{aligned}
+\label{eq:nonlinear_air_relative_quantities}
 \end{equation}
 
