@@ -1,0 +1,179 @@
+\chapter{Guidance-Control architecture}
+\label{chap:guidance-control}
+
+This chapter describes proposed guidance-control structure for terminal homing of a quadrotor interceptor.
+
+\section{Guidance Problem Formulation}
+\label{sec:guidance_problem}
+
+The objective of guidance-control system is to keep interceptor on the collision course with a target. Guidance law uses available data of intercetor and target state and creates reference commands for the inner-loop flight controller. 
+
+In this work the modified PN law is used as guidance law and digital LQI controller is used as inner-loop flight controller.
+
+\section{Available Measurements and Guidance Signals}
+\label{sec:guidance_measurements}
+
+\subsection{Strapdown-Camera Look Angles}
+\label{sec:guidance_look_angles}
+
+The camera is rigidly mounted to the interceptor, so its look-angle
+measurements describe the target direction relative to the camera visual axis which in this case coincides with interceptor's body longtitudinal axis. The measured
+horizontal and vertical look angles are provisionally denoted by
+\(\lambda_h\) and \(\lambda_v\), respectively, and collected into the vector
+\begin{equation}
+  \bm\lambda_{\mathrm{cam}}(t)=
+  \begin{bmatrix}
+     \lambda_h(t)\\
+     \lambda_v(t)
+  \end{bmatrix}.
+  \label{eq:guidance_look_angle_vector}
+\end{equation}
+
+\subsection{Interceptor Euler-Angle Measurements}
+\label{sec:guidance_euler_measurements}
+
+The second source of information is the interceptor orientation, represented
+by its roll, pitch, and yaw Euler angles:
+\begin{equation}
+  \bm\eta(t)=
+  \begin{bmatrix}
+    \Phi(t)\\\Theta(t)\\\Psi(t)
+  \end{bmatrix}.
+  \label{eq:guidance_euler_vector}
+\end{equation}
+
+% TODO: Describe precisely how Euler-angle measurements enter the PN law.
+% TODO: Specify whether Euler-angle measurements are delayed, filtered, or
+%       sampled separately from the camera (not yet provided).
+
+\subsection{Guidance Inputs and Outputs}
+\label{sec:guidance_signals}
+
+The guidance law receives camera look-angle information and interceptor
+orientation measurements and produces two trajectory-angle references:
+\begin{equation}
+  \bm u_g(t)=
+  \begin{bmatrix}
+    \gamma_{\mathrm{cmd}}(t)\\
+    \chi_{\mathrm{cmd}}(t)
+  \end{bmatrix},
+  \label{eq:guidance_commands}
+\end{equation}
+where \(\gamma_{\mathrm{cmd}}\) is the commanded flight-path angle and
+\(\chi_{\mathrm{cmd}}\) is the commanded heading angle.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Signals at the guidance-law interface.}
+  \label{tab:guidance_interface_signals}
+  \small
+  \begin{tabularx}{\textwidth}{@{}l l >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Signal & Symbol & Description\\
+    \midrule
+    Horizontal look angle & $\lambda_h$ & Target look angle measured by the strapdown camera; sign convention to be specified\\
+    Vertical look angle & $\lambda_v$ & Second camera look-angle measurement; sign convention to be specified\\
+    Interceptor attitude & $\Phi,\Theta,\Psi$ & Measured Euler angles of the interceptor\\
+    Flight-path command & $\gamma_{\mathrm{cmd}}$ & Reference supplied to the LQI controller\\
+    Heading command & $\chi_{\mathrm{cmd}}$ & Reference supplied to the LQI controller\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Modified Proportional Navigation Guidance Law}
+\label{sec:modified_pn}
+
+As it already know proportional navigation (PN) guidance law requires los rate information to compute commanded accelerations. But strapdown camera does not provide los rate information. Only instantaneous look angles are available. There is a way to reconstruct los rate from look angles by differentiating them. But this approach suffers from measurement noise from strapdown camera. So in this work another form of proportional navigation guidance law is used. It is integral form of PN law.
+
+Here \eqref{eq:classic_pn_law} is the classical PN law command equation.
+
+ \begin{equation}
+  \dot \gamma_{c} = N \dot \lambda
+  \label{eq:classic_pn_law}
+ \end{equation}
+
+ It's equivalent integral form is given by \eqref{eq:integral_pn_law}.
+
+ \begin{equation}
+ \int_{0}^{T} \dot \gamma_{c} dt = N \int_{0}^   {T} \dot \lambda dt
+  \label{eq:integral_pn_law}
+ \end{equation}
+
+The utility of this approach is the fact that now commands of guidance law could be expressed in terms of directly measured los angles and flight path angles. No differentiation of los angles is required. This approach is less sensitive to measurement noise and more suitable for strapdown camera measurements.
+
+Finally \eqref{eq:integral_pn_command} provides us a way to create command for the inner loop flight controller.
+
+  \begin{equation}
+    \gamma_{c}(t) = N(\lambda(t) - \lambda(t_0)) + \gamma(t_0)
+    \label{eq:integral_pn_command}
+  \end{equation}
+  
+
+\section{Camera Sampling and Fixed Measurement Delay}
+\label{sec:guidance_camera_delay}
+
+\subsection{Camera Acquisition Rate}
+\label{sec:guidance_camera_sampling}
+
+The camera operates at a nominal frame rate of 30 frames per second.
+Its nominal acquisition interval is therefore
+\begin{equation}
+  T_{\mathrm{cam}}=\frac{1}{30}\,\mathrm{s}
+  \approx 33.33\,\mathrm{ms}.
+  \label{eq:guidance_camera_period}
+\end{equation}
+
+Hance it limits update rate of the digital control law because it executes only when new camera frame is available.
+
+\subsection{Measurement Transport Delay}
+\label{sec:guidance_transport_delay}
+
+The camera measurement path includes a fixed, known latency, implemented
+using a \emph{Transport Delay} block in MATLAB/Simulink. Denoting this
+latency by \(\tau_{\mathrm{cam}}\), the delayed look-angle signal is
+represented as
+\begin{equation}
+  \bm\lambda_{d}(t)=
+  \bm\lambda_{\mathrm{cam}}(t-\tau_{\mathrm{cam}}),
+  \label{eq:guidance_delayed_camera_angles}
+\end{equation}
+where \(\bm\lambda_{\mathrm{cam}}\) denotes the signal supplied to the
+delay block.
+
+
+\section{Guidance--Control Interface}
+\label{sec:guidance_control_interface}
+
+The output of the modified PN guidance module is supplied to the digital
+LQI flight-dynamics controller. The controller receives the commanded
+flight-path and heading angles from Equation~\eqref{eq:integral_pn_command}
+and acts through the interceptor dynamics to track the corresponding
+trajectory variables. Controller synthesis and
+closed-loop tracking performance are addressed in Chapter~\ref{chap:lqi}.
+
+The guidance--control architecture can be interpreted as an outer guidance
+loop that provides trajectory references and an inner flight-control loop
+that follows these references.
+
+\begin{figure}[htbp]
+  \centering
+  \figureplaceholder{Insert the complete guidance--control block diagram: target direction $\rightarrow$ strapdown camera $\rightarrow$ transport delay $\rightarrow$ modified PN; interceptor Euler-angle feedback to PN; $\gamma_{\mathrm{cmd}},\chi_{\mathrm{cmd}}$ $\rightarrow$ digital LQI $\rightarrow$ nonlinear interceptor dynamics.}
+  \caption{Interface between the modified PN guidance law and the digital LQI controller (placeholder).}
+  \label{fig:guidance_control_interface}
+\end{figure}
+\FloatBarrier
+
+\section{LOS reconstruction}
+\label{sec:guidance_assumptions}
+
+\chapter{LQI controller design}
+\label{chap:lqi}
+
+\section{States and structure}
+\label{sec:lqi_structure}
+
+\section{Linearization and operating point}
+\label{sec:lqi_linearization}
+
+\section{Perfomance analysis}
+\label{sec:lqi_perfomance}
