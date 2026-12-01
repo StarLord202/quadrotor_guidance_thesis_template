@@ -19,12 +19,12 @@ In this work the modified PN law is used as guidance law and digital LQI control
 The camera is rigidly mounted to the interceptor, so its look-angle
 measurements describe the target direction relative to the camera visual axis which in this case coincides with interceptor's body longtitudinal axis. The measured
 horizontal and vertical look angles are provisionally denoted by
-\(\lambda_h\) and \(\lambda_v\), respectively, and collected into the vector
+\(\lambda_{\theta}\) and \(\lambda_{\psi}\), respectively, and collected into the vector
 \begin{equation}
   \bm\lambda_{\mathrm{cam}}(t)=
   \begin{bmatrix}
-     \lambda_h(t)\\
-     \lambda_v(t)
+     \lambda_{\theta}(t)\\
+     \lambda_{\psi}(t)
   \end{bmatrix}.
   \label{eq:guidance_look_angle_vector}
 \end{equation}
@@ -37,14 +37,10 @@ by its roll, pitch, and yaw Euler angles:
 \begin{equation}
   \bm\eta(t)=
   \begin{bmatrix}
-    \Phi(t)\\\Theta(t)\\\Psi(t)
+    \phi(t)\\\theta(t)\\\psi(t)
   \end{bmatrix}.
   \label{eq:guidance_euler_vector}
 \end{equation}
-
-% TODO: Describe precisely how Euler-angle measurements enter the PN law.
-% TODO: Specify whether Euler-angle measurements are delayed, filtered, or
-%       sampled separately from the camera (not yet provided).
 
 \subsection{Guidance Inputs and Outputs}
 \label{sec:guidance_signals}
@@ -71,9 +67,9 @@ where \(\gamma_{\mathrm{cmd}}\) is the commanded flight-path angle and
     \toprule
     Signal & Symbol & Description\\
     \midrule
-    Horizontal look angle & $\lambda_h$ & Target look angle measured by the strapdown camera; sign convention to be specified\\
-    Vertical look angle & $\lambda_v$ & Second camera look-angle measurement; sign convention to be specified\\
-    Interceptor attitude & $\Phi,\Theta,\Psi$ & Measured Euler angles of the interceptor\\
+    Horizontal look angle & $\lambda_{\psi}$ & Target look angle measured by the strapdown camera; sign convention to be specified\\
+    Vertical look angle & $\lambda_{\theta}$ & Second camera look-angle measurement; sign convention to be specified\\
+    Interceptor attitude & $\phi,\theta,\psi$ & Measured Euler angles of the interceptor\\
     Flight-path command & $\gamma_{\mathrm{cmd}}$ & Reference supplied to the LQI controller\\
     Heading command & $\chi_{\mathrm{cmd}}$ & Reference supplied to the LQI controller\\
     \bottomrule
@@ -83,19 +79,19 @@ where \(\gamma_{\mathrm{cmd}}\) is the commanded flight-path angle and
 \section{Modified Proportional Navigation Guidance Law}
 \label{sec:modified_pn}
 
-As it already know proportional navigation (PN) guidance law requires los rate information to compute commanded accelerations. But strapdown camera does not provide los rate information. Only instantaneous look angles are available. There is a way to reconstruct los rate from look angles by differentiating them. But this approach suffers from measurement noise from strapdown camera. So in this work another form of proportional navigation guidance law is used. It is integral form of PN law.
+As it already know proportional navigation (PN) guidance law requires los rate information to compute commanded accelerations. But strapdown camera does not provide los rate information. Only instantaneous look angles are available. There is a way to reconstruct los rate from look angles by differentiating them. But this approach suffers from measurement noise from strapdown camera. So in this work guidance law proposed in \cite{shneydor_missile_2011} is used. It is based on integral form of PN law. It allows to compute guidance commands directly from los angles and flight path angles without los rate information.
 
 Here \eqref{eq:classic_pn_law} is the classical PN law command equation.
 
  \begin{equation}
-  \dot \gamma_{c} = N \dot \lambda
+  \dot \gamma_{c} = N \dot \sigma
   \label{eq:classic_pn_law}
  \end{equation}
 
  It's equivalent integral form is given by \eqref{eq:integral_pn_law}.
 
  \begin{equation}
- \int_{0}^{T} \dot \gamma_{c} dt = N \int_{0}^   {T} \dot \lambda dt
+ \int_{0}^{T} \dot \gamma_{c} dt = N \int_{0}^   {T} \dot \sigma dt
   \label{eq:integral_pn_law}
  \end{equation}
 
@@ -104,7 +100,10 @@ The utility of this approach is the fact that now commands of guidance law could
 Finally \eqref{eq:integral_pn_command} provides us a way to create command for the inner loop flight controller.
 
   \begin{equation}
-    \gamma_{c}(t) = N(\lambda(t) - \lambda(t_0)) + \gamma(t_0)
+    \begin{aligned}
+      \gamma_{c}(t) &= N(\sigma_{\theta}(t) - \sigma_{\theta}(t_0)) + \gamma(t_0) \\
+      \chi_{c}(t)   &= N(\sigma_{\psi}(t) - \sigma_{\psi}(t_0)) + \chi(t_0)
+    \end{aligned}
     \label{eq:integral_pn_command}
   \end{equation}
   
@@ -157,14 +156,44 @@ that follows these references.
 
 \begin{figure}[htbp]
   \centering
-  \figureplaceholder{Insert the complete guidance--control block diagram: target direction $\rightarrow$ strapdown camera $\rightarrow$ transport delay $\rightarrow$ modified PN; interceptor Euler-angle feedback to PN; $\gamma_{\mathrm{cmd}},\chi_{\mathrm{cmd}}$ $\rightarrow$ digital LQI $\rightarrow$ nonlinear interceptor dynamics.}
-  \caption{Interface between the modified PN guidance law and the digital LQI controller (placeholder).}
+  \includegraphics[width=0.9\textwidth]{figures/homing_loop.png}
+  \caption{Homing loop structure. The outer guidance loop generates trajectory commands based on camera look-angle measurements and interceptor orientation. The inner flight-control loop tracks these commands using the LQI controller.}
   \label{fig:guidance_control_interface}
 \end{figure}
 \FloatBarrier
 
 \section{LOS reconstruction}
 \label{sec:guidance_assumptions}
+
+Following the approach of \cite{hong_study_2019}, reconstruct the inertial
+line-of-sight (LOS) direction from the measured camera look angles and
+interceptor attitude. 
+
+\begin{equation}
+  C_{\sigma}^{n}(\sigma_{\theta}, \sigma_{\psi}) C_{\lambda}^{\sigma}(\phi_{\sigma}) = C_{b}^{n}(\phi, \theta, \psi) C_{\lambda}^{b}(\lambda_{\theta}, \lambda_{\psi})
+\end{equation}
+
+Or in other form
+
+\begin{equation}
+  \begin{bmatrix}
+  c_{11} & c_{12} & c_{13} \\
+  c_{21} & c_{22} & c_{23} \\
+  c_{31} & c_{32} & c_{33}
+  \end{bmatrix}
+  = C_{b}^{n}(\phi, \theta, \psi) C_{\lambda}^{b}(\lambda_{\theta}, \lambda_{\psi})
+\end{equation}
+
+And 
+
+\begin{equation}
+  \begin{aligned}
+    \phi_{\sigma} &= -\arctan \frac{C_{32}}{C_{33}} \\
+    \sigma_{\psi} &= \arctan \frac{C_{21}}{C_{11}} \\
+    \sigma_{\theta} &= -\arctan \frac{C_{31}}{\sqrt{C_{11}^2 + C_{21}^2}}
+  \end{aligned}
+\end{equation}
+
 
 \chapter{LQI controller design}
 \label{chap:lqi}
