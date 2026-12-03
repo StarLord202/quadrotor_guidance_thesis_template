@@ -194,15 +194,14 @@ And
   \end{aligned}
 \end{equation}
 
+\subsection{Model matching to counter parasytic loop effects}
 
-\chapter{LQI controller design}
-\label{chap:lqi}
+As shown in \cite{hong_study_2019} strapdown seeker delays measuremets create so called parasitic loop which degrade perfomance of guidance system. To counter those effects \cite{hong_study_2019} introduces matching model technique. In this setup this means inserting delay block to the attitude angles path that goes to LOS estimator block, with the delay equal to one that appears in the look angles path. This way the parasitic loop effects could be reduced. This approach is showh in Figure~\ref{fig:proposed_homing_loop}.
 
-\section{States and structure}
-\label{sec:lqi_structure}
-
-\section{Linearization and operating point}
-\label{sec:lqi_linearization}
-
-\section{Perfomance analysis}
-\label{sec:lqi_perfomance}
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\textwidth]{figures/proposed_homing_loop.png}
+  \caption{Proposed homing loop structure with matching model to counter parasitic loop effects.}
+  \label{fig:proposed_homing_loop}
+\end{figure}
+\FloatBarrier
