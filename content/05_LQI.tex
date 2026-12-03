@@ -10,12 +10,164 @@ LQI is designed upon the nonlinear model developed in Chapter~\ref{chap:model}. 
 \begin{equation}
     \label{eq:lqi_system}
     \begin{bmatrix} 
-    \dot V \\ \dot \gamma \\ \dot \chi \\ \dot \alpha_{k} \\ \dot \beta_{k} \\ \dot \mu \\ \dot P \\ \dot Q \\ \dot R \end{bmatrix} = F(\begin{bmatrix}  V \\  \gamma \\  \chi \\  \alpha_{k} \\  \beta_{k} \\  \mu \\  P \\  Q \\  R \end{bmatrix}, \begin{bmatrix} n_{1} \\ n_{2} \\ n_3 \\ n_4 \end{bmatrix}, \begin{bmatrix} W_{N} \\  W_{E} \\ W_{D}
-    \end{bmatrix})
+        \dot V \\ \dot \gamma \\ \dot \chi \\ \dot \alpha_{k} \\ \dot \beta_{k} \\ \dot \mu \\ \dot P \\ \dot Q \\ \dot R 
+    \end{bmatrix} 
+    = f\left(
+    \begin{bmatrix}  
+        V \\  \gamma \\  \chi \\  \alpha_{k} \\  \beta_{k} \\  \mu \\  P \\  Q \\  R \end{bmatrix}, \begin{bmatrix} n_{1} \\ n_{2} \\ n_3 \\ n_4 
+    \end{bmatrix}, 
+    \begin{bmatrix} 
+            W_{N} \\  W_{E} \\ W_{D}
+    \end{bmatrix};
+    \mathbf{\theta}
+    \right)
+\end{equation}
+
+\subsection{Integrator states}
+For tracking constant and linear reference signal integrator states are added to the LQI.
+They include following:
+
+\begin{equation}
+    \label{eq:lqi_integrator_states}
+    \begin{gathered}
+        \begin{aligned}
+            \gamma_{I}(t) &= \int_{0}^{t} (\gamma_{r} - \gamma)\,d\tau \\
+            \chi_{I}(t)   &= \int_{0}^{t} (\chi_{r} - \chi)\,d\tau \\
+            V_{I}(t)      &= \int_{0}^{t} (V_{r} - V)\,d\tau
+        \end{aligned}
+        \\[1.5ex]
+        \begin{aligned}
+            \gamma_{I^2}(t) &= \int_{0}^{t} \gamma_{I}\,d\tau \\
+            \chi_{I^2}(t)   &= \int_{0}^{t} \chi_{I}\,d\tau
+        \end{aligned}
+    \end{gathered}
+\end{equation}
+
+They are added to the state vector and the system is augmented with following dynamics:
+
+\begin{equation}
+    \label{eq:lqi_integrator_dynamics}
+    \begin{gathered}
+        \begin{aligned}
+            \dot \gamma_{I}(t) &= \gamma_{r}(t) - \gamma(t) \\
+            \dot \chi_{I}(t)   &= \chi_{r}(t) - \chi(t) \\
+            \dot V_{I}(t)      &= V_{r}(t) - V(t)
+        \end{aligned}
+        \\[1.5ex]
+        \begin{aligned}
+            \dot \gamma_{I^2}(t) &= \gamma_{I}(t) \\
+            \dot \chi_{I^2}(t)   &= \chi_{I}(t)
+        \end{aligned}
+    \end{gathered}
 \end{equation}
 
 \section{Linearization and operating point}
 \label{sec:lqi_linearization}
+
+\subsection{Operating point}
+
+Operating point has ben chosen as point where dynamics discribed in Equation \ref{eq:lqi_system} are zero. Hance interceptor is in equilibrium state in level flight. 
+
+Hance operating point is defined by following trim conditions:
+\begin{equation}
+    \label{eq:trim_point}
+    \mathbf{x^{*}} = \begin{bmatrix}
+        90 \\ 0 \\ 0 \\ \alpha_{k}^{*} \\ \beta_{k}^{*} \\ 0 \\ 0 \\ 0 \\ 0
+    \end{bmatrix}, \quad
+    \mathbf{u^{*}} = \begin{bmatrix}
+        n_{1}^{*} \\ n_{2}^{*} \\ n_{3}^{*} \\ n_{4}^{*}
+    \end{bmatrix}, \quad
+    \mathbf{w^{*}} = \begin{bmatrix}
+        0 \\ 0 \\ 0
+    \end{bmatrix}
+\end{equation}
+
+To find trim conditions for this point nonlinear equation \ref{eq:lqi_operating_point} has been solved to equal zero.
+
+\begin{equation}
+    \label{eq:lqi_operating_point}
+    \mathbf{0}
+    =
+    \dot{\mathbf{x}} 
+    = f\left(
+        \mathbf{x^{*}},
+        \mathbf{u^{*}},
+        \mathbf{w^{*}};
+        \mathbf{\theta}
+    \right)
+\end{equation}
+
+\subsection{Linearization}
+
+To linearize nonlinear dynamics \ref{eq:lqi_system} near found operatin point jacobian matrices are used. The linearized system is described in Equation \ref{eq:lqi_linearized_system}.
+
+\begin{equation}
+    \label{eq:lqi_linearized_system}
+    A = \left. \frac{\partial f}{\partial \mathbf{x}} \right|_{\mathbf{x^{*}}, \mathbf{u^{*}}, \mathbf{w^{*}}, \mathbf{\theta}}, \quad
+    B = \left. \frac{\partial f}{\partial \mathbf{u}} \right|_{\mathbf{x^{*}}, \mathbf{u^{*}}, \mathbf{w^{*}}, \mathbf{\theta}}, \quad
+    D = \left. \frac{\partial f}{\partial \mathbf{w}} \right|_{\mathbf{x^{*}}, \mathbf{u^{*}}, \mathbf{w^{*}}, \mathbf{\theta}}
+\end{equation}
+
+\section{Discretization}
+
+In this section discretization of the LQI controller is described. Previously defined dynamics and controller structure utilizes continious time. For implementation in digital computer discrete time is required. Discretization of the system is done using zero-order hold method. With time step of $T_s = T_{\mathrm{cam}}=\frac{1}{30}\,\mathrm{s}
+  \approx 33.33\,\mathrm{ms}.$ as defined in Equation \ref{eq:guidance_camera_period}.
+
+\section{Weighting matrices}
+
+Gains for Q and R matrices have been defined using Bryson's rule. The rule states that each state and input should be weighted by the inverse of the square of its maximum acceptable value. This allows to nomralize units across different states and is actually good starting point. Table \ref{tab:lqi_max_values} provides maximum acceptable values for each state used to synthesize LQI.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Maximum acceptable values for each state in LQI synthesis}
+    \label{tab:lqi_max_values}
+    \begin{tabularx}{\textwidth}{l X}
+        \toprule
+        State & Maximum acceptable value \\
+        \midrule
+        $V$      & 1000 \\
+        $\gamma$      & 1000 \\
+        $\chi$      & 1000 \\
+        $\alpha_{k}$ & 0.1  \\
+        $\beta_{k}$  & 0.1  \\
+        $\mu$      & 100  \\
+        $P$      & 100  \\
+        $Q$      & 100  \\
+        $R$      & 10   \\
+        $V_{I}$      & 10   \\
+        $\gamma_{I}$      & 10   \\
+        $\chi_{I}$      & 10   \\
+        $\gamma_{I^2}$      & 10   \\
+        $\chi_{I^2}$      & 10   \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Final weightning matrices provided as:
+
+\begin{equation}
+    \begin{aligned}
+        R &= \operatorname{diag}(1,\, 1,\, 1,\, 1) \\
+        Q &= \operatorname{diag}
+        \bigl(             
+            \frac{1}{V_{\max}^2},\,
+            \frac{1}{\gamma_{\max}^2},\,
+            \frac{1}{\chi_{\max}^2},\,
+            \frac{1}{\alpha_{k,\max}^2},\,
+            \frac{1}{\beta_{k,\max}^2},\,
+            \frac{1}{\mu_{\max}^2},\,
+            \frac{1}{P_{\max}^2},\,
+            \frac{1}{Q_{\max}^2},\,
+            \frac{1}{R_{\max}^2}, \\
+            &\frac{1}{V_{I, \max}^2}, \,
+            \frac{1}{\gamma_{I, \max}^2}, \,
+            \frac{1}{\chi_{I, \max}^2}, \,
+            \frac{1}{\gamma_{I^2, \max}^2},\,
+            \frac{1}{\chi_{I^2, \max}^2}
+        \bigr)
+    \end{aligned}
+\end{equation}
+
 
 
 
