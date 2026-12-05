@@ -37,7 +37,7 @@ by its roll, pitch, and yaw Euler angles:
 \begin{equation}
   \bm\eta(t)=
   \begin{bmatrix}
-    \phi(t)\\\theta(t)\\\psi(t)
+    \Phi(t)\\\Theta(t)\\\Psi(t)
   \end{bmatrix}.
   \label{eq:guidance_euler_vector}
 \end{equation}
@@ -170,7 +170,7 @@ line-of-sight (LOS) direction from the measured camera look angles and
 interceptor attitude. 
 
 \begin{equation}
-  C_{\sigma}^{n}(\sigma_{\theta}, \sigma_{\psi}) C_{\lambda}^{\sigma}(\phi_{\sigma}) = C_{b}^{n}(\phi, \theta, \psi) C_{\lambda}^{b}(\lambda_{\theta}, \lambda_{\psi})
+  \mathbf{C}_{\sigma}^{n}(\sigma_{\theta}, \sigma_{\psi}) \mathbf{C}_{\lambda}^{\sigma}(\phi_{\sigma}) = \mathbf{C}_{b}^{n}(\Phi, \Theta, \Psi) \mathbf{C}_{\lambda}^{b}(\lambda_{\theta}, \lambda_{\psi})
 \end{equation}
 
 Or in other form
@@ -181,7 +181,7 @@ Or in other form
   c_{21} & c_{22} & c_{23} \\
   c_{31} & c_{32} & c_{33}
   \end{bmatrix}
-  = C_{b}^{n}(\phi, \theta, \psi) C_{\lambda}^{b}(\lambda_{\theta}, \lambda_{\psi})
+  = \mathbf{C}_{b}^{n}(\Phi, \Theta, \Psi) \mathbf{C}_{\lambda}^{b}(\lambda_{\theta}, \lambda_{\psi})
 \end{equation}
 
 And 
@@ -192,6 +192,28 @@ And
     \sigma_{\psi} &= \arctan \frac{C_{21}}{C_{11}} \\
     \sigma_{\theta} &= -\arctan \frac{C_{31}}{\sqrt{C_{11}^2 + C_{21}^2}}
   \end{aligned}
+\end{equation}
+
+Where $\mathbf{C}_{b}^{n}$ is defined as follows
+
+\begin{equation}
+    \label{eq:body_to_inertial}
+    \mathbf{C}_{b}^{n} =
+    \underbrace{\begin{bmatrix}
+        \cos\Psi & -\sin\Psi & 0 \\
+        \sin\Psi & \cos\Psi & 0 \\
+        0 & 0 & 1
+    \end{bmatrix}}_{\mathbf{R}_z(\Psi)}
+    \underbrace{\begin{bmatrix}
+        \cos\Theta & 0 & \sin\Theta \\
+        0 & 1 & 0 \\
+        -\sin\Theta & 0 & \cos\Theta
+    \end{bmatrix}}_{\mathbf{R}_y(\Theta)}
+    \underbrace{\begin{bmatrix}
+        1 & 0 & 0 \\
+        0 & \cos\Phi & -\sin\Phi \\
+        0 & \sin\Phi & \cos\Phi
+    \end{bmatrix}}_{\mathbf{R}_x(\phi)}
 \end{equation}
 
 \subsection{Model matching to counter parasytic loop effects}
