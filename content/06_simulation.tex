@@ -1,26 +1,107 @@
 \chapter{Nonlinear Strapdown Camera Guidance Simulation}\label{chap:homing}
-\section{Simulation Architecture and Signal Flow}\label{sec:homing_architecture}
-\writerhint{Describe the guidance-level module, strapdown camera measurements, LQI inner flight-dynamics regulator, and nonlinear 6-DOF plant. Clarify which feedback signals are simulated and where frame conversions occur.}
+\section{Simulation Architecture and Signal Flow}
+\label{sec:homing_architecture}
+This chapter describes how the models and algorithms developed in the previous chapters are combined to simulate the guidance process. The complete simulation, shown in Figure~\ref{fig:simulation_architecture}, consists of three main blocks:
+
+\begin{itemize}
+    \item \textbf{Nonlinear dynamics model.} The model developed in Chapter~\ref{chap:model}, which propagates the states of the interceptor. It is assumed that all states are known exactly, without noise or delay.
+    \item \textbf{LOS reconstruction and guidance--control block.} The core of the guidance system. It receives the target measurements from the seeker and the current states of the interceptor dynamics, and produces the rotor commands that are supplied directly to the dynamics model. It is assumed that there is no delay in the rotor command path.
+    \item \textbf{Seeker block.} Simulates how the target appears in a real camera mounted on the body of the interceptor. It takes the inertial positions of the interceptor and the target, and outputs the look angles of the target as seen by the strapdown camera. This is the place where measurement delay enters, because outputs of this block are delayed by $\tau_{\mathrm{cam}}$ seconds.
+\end{itemize}
+
 \begin{figure}[htbp]
-\centering
-\figureplaceholder{Block diagram of the complete nonlinear loop: target/scene $\rightarrow$ camera measurement $\rightarrow$ guidance-level module $\rightarrow$ LQI flight controller $\rightarrow$ quadrotor plant $\rightarrow$ camera feedback.}
-\caption{Integrated nonlinear simulation architecture (placeholder).}
-\label{fig:homing_loop}
+    \centering
+    \figureplaceholder{Closed-loop simulation architecture}
+    \caption{Closed-loop simulation architecture (placeholder).}
+    \label{fig:simulation_architecture}
 \end{figure}
+
+\FloatBarrier
+
 \section{Strapdown Camera Measurement Model}\label{sec:camera_model}
+
 \subsection{Camera Mount and Reference Frames}
-\writerhint{Specify the actual camera-to-body transform, optical axis, orientation and measurement-frame conventions. Reference Table~\ref{tab:frames}.}
-\subsection{Measurement Generation and Assumptions}
-\writerhint{Define which quantities the simulated camera supplies, their units, frame of representation, image update behavior, and any field-of-view or visibility assumptions.}
+
+Camera is mounted with its optical $Z_{c}$ axis aligned with interceptor's body longtitidinal $X$ axis. Look angles are measured from coodrinates of target in so-called image frame which follows $OpenCV$ axis convention which is shown in Figure~\ref{fig:openCV_image_frame}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.78\textwidth]{figures/OpenCV_image_frame.png}
+    \caption{Image Frame axis layout}
+    \label{fig:openCV_image_frame}
+\end{figure}
+
+\subsection{Measurement Generation}
+Seeker block receives interceptor position in $NED$ frame $P^{I}$ = $(X_{p}^{i}, Y_{p}^{i}, Z_{p}^{i})$ and target position in $NED$ frame $T^{I}$ = $(X_{t}^{i}, Y_{t}^{i}, Z_{t}^{i})$. Next it computes relative target position in  $NED$ frame via Equation~\ref{eq:relative_pos}
+
+\begin{equation}
+    \label{eq:relative_pos}
+    P_{REL}^{I} = T^{I} - P^{I}
+\end{equation}
+
+This is LOS vector from interceptor to target in inertial frame, to resolve look angles we need to rotate it into interceptor's body frame (Equation~\ref{eq:rel_in_body}), and then into camera frame (Equation~\ref{eq:rel_in_cam}).
+
+\begin{equation}
+    \label{eq:rel_in_body}
+    R_{REL}^{B} = \left(\mathbf{C}_{b}^{n}\right)^{\mathsf{T}} \cdot P_{REL}^{I}
+\end{equation}
+
+\begin{equation}
+    \label{eq:rel_in_cam}
+    R_{REL}^{C} = 
+        \begin{bmatrix}
+            0 & 1 & 0 \\
+            0 & 0 & 1 \\
+            1 & 0 & 0 \\
+        \end{bmatrix}
+    \cdot P_{REL}^{B}
+\end{equation}
+
+Finally look angles formulas provided with Equation~\ref{eq:look_angles}.
+
+\begin{equation}
+    \label{eq:look_angles}
+    \begin{aligned}
+        \lambda_{\theta} &= \\ 
+        \lambda_{\psi} &=
+    \end{aligned}
+\end{equation}
+
 \section{Frame-Rate Constraint and Fixed Measurement Latency}\label{sec:measurement_delay}
-\writerhint{Define the 30 FPS acquisition time base, known constant latency $\tau_{\mathrm{cam}}$, and exactly where delayed sensor values enter the model. Explain timestamp alignment and sample-hold assumptions. The numerical latency has not yet been provided.}
+To simulate a digital camera, typical values for a USB thermal camera were used: the frame rate $1/T_{\mathrm{cam}}$ and the delay $\tau_{\mathrm{cam}}$.
+
+To simulate the delayed measurements, the look angles defined in Equation~\ref{eq:look_angles} are passed through the \emph{Simulink Transport Delay block}. To simulate the given frame rate, the delayed measurements are then passed through the \emph{Zero-Order Hold block}. The complete signal path is shown in Figure~\ref{fig:cam_model}.
+
 \begin{equation}
 T_{\mathrm{cam}} = \frac{1}{30}\,\mathrm{s}, \qquad
-\tau_{\mathrm{cam}} = \text{[known fixed delay -- specify value]}.
+\tau_{\mathrm{cam}} = 0.05\,\mathrm{s}.
 \label{eq:camera_timing}
 \end{equation}
+
+
+\begin{figure}[htbp]
+    \centering
+    \figureplaceholder{Simulink camera model}
+    \caption{Simulink camera model}
+    \label{fig:cam_model}
+\end{figure}
+
+\FloatBarrier
+
 \section{Integration with the Nonlinear 6-DOF Plant}\label{sec:nonlinear_integration}
-\writerhint{Document how the discrete controller interacts with continuous/nonlinear vehicle dynamics, solver timing, sensor sample-and-hold, and all coordinate transformations.}
+As far as we proceed we have defined nonlinear dynamics model, LQI reference tracking regulator, strapdown measurement seeker model and Guidance Law. Back in the Chapter~\ref{chap:guidance-control} we have stated that in order to reduce parasitic effects from seeker delayes measurement model matching technique should be introduced to attitude measurements before LOS reconstruction is conducted. Figure~\ref{fig:model-matching-simulink} shows how this is done in the simulation environment.
+
+\begin{figure}[htbp]
+    \centering
+    \figureplaceholder{details of LOS reconstruction block}
+    \caption{model matching}
+    \label{fig:model-matching-simulink}
+\end{figure}
+
+This ends simulation setup and integration and we are free to move to defining similation scenarios.
+
+\FloatBarrier
+
 \section{Simulation Scenarios and Initial Conditions}\label{sec:simulation_scenarios}
 \writerhint{Define test conditions and initial states relevant to the intended study. Distinguish nominal vs delay-included cases and describe any comparisons that you actually perform.}
 \begin{table}[htbp]
