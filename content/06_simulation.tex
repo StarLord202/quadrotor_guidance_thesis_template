@@ -11,8 +11,8 @@ This chapter describes how the models and algorithms developed in the previous c
 
 \begin{figure}[htbp]
     \centering
-    \figureplaceholder{Closed-loop simulation architecture}
-    \caption{Closed-loop simulation architecture (placeholder).}
+    \includegraphics[width=0.9\textwidth]{figures/simulation_architecture.png}
+    \caption{Closed-loop simulation architecture}
     \label{fig:simulation_architecture}
 \end{figure}
 
@@ -26,7 +26,7 @@ Camera is mounted with its optical $Z_{c}$ axis aligned with interceptor's body 
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.78\textwidth]{figures/OpenCV_image_frame.png}
+    \includegraphics[width=0.9\textwidth]{figures/OpenCV_image_frame.png}
     \caption{Image Frame axis layout}
     \label{fig:openCV_image_frame}
 \end{figure}
@@ -43,12 +43,12 @@ This is LOS vector from interceptor to target in inertial frame, to resolve look
 
 \begin{equation}
     \label{eq:rel_in_body}
-    R_{REL}^{B} = \left(\mathbf{C}_{b}^{n}\right)^{\mathsf{T}} \cdot P_{REL}^{I}
+    P_{REL}^{B} = \left(\mathbf{C}_{b}^{n}\right)^{\mathsf{T}} \cdot P_{REL}^{I}
 \end{equation}
 
 \begin{equation}
     \label{eq:rel_in_cam}
-    R_{REL}^{C} = 
+    P_{REL}^{C} = 
         \begin{bmatrix}
             0 & 1 & 0 \\
             0 & 0 & 1 \\
@@ -62,8 +62,8 @@ Finally look angles formulas provided with Equation~\ref{eq:look_angles}.
 \begin{equation}
     \label{eq:look_angles}
     \begin{aligned}
-        \lambda_{\theta} &= \\ 
-        \lambda_{\psi} &=
+        \lambda_{\psi} &= \arctan\left(\frac{X_{REL}^{C}}{Z_{REL}^{C}}\right) \\
+          \lambda_{\theta} &= \arctan\left(-\frac{Y_{REL}^{C}}{\sqrt{{X_{REL}^{C}}^2 + {Z_{REL}^{C}}^2}}\right)
     \end{aligned}
 \end{equation}
 
@@ -81,8 +81,8 @@ T_{\mathrm{cam}} = \frac{1}{30}\,\mathrm{s}, \qquad
 
 \begin{figure}[htbp]
     \centering
-    \figureplaceholder{Simulink camera model}
-    \caption{Simulink camera model}
+    \includegraphics[width=0.9\textwidth]{figures/seeker_model.png}
+    \caption{Simulink seeker model}
     \label{fig:cam_model}
 \end{figure}
 
@@ -93,9 +93,18 @@ As far as we proceed we have defined nonlinear dynamics model, LQI reference tra
 
 \begin{figure}[htbp]
     \centering
-    \figureplaceholder{details of LOS reconstruction block}
+    \includegraphics[width=0.9\textwidth]{figures/ReconstructLosModel.png}
     \caption{model matching}
     \label{fig:model-matching-simulink}
+\end{figure}
+
+Where Match $Angle$ block shown in Figure ~\ref{fig:delay-matching-block}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{figures/delay-matching-block.png}
+    \caption{delay block}
+    \label{fig:delay-matching-block}
 \end{figure}
 
 This ends simulation setup and integration and we are free to move to defining similation scenarios.
