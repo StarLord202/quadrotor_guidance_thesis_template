@@ -111,21 +111,130 @@ This ends simulation setup and integration and we are free to move to defining s
 
 \FloatBarrier
 
-\section{Simulation Scenarios and Initial Conditions}\label{sec:simulation_scenarios}
-\writerhint{Define test conditions and initial states relevant to the intended study. Distinguish nominal vs delay-included cases and describe any comparisons that you actually perform.}
+\section{Simulation Scenarios and Initial Conditions}
+Now after we have defined how all block are tied together into one simulation environment it is time to define experiments to evaluate guidance system perfomance.
+
+\paragraph{Simulation scenario setup}
+All simulation scenarios share same set of rules and initial conditions which is: 
+\begin{itemize}
+    \item Initial relative target - interceptor range is 1000 meters
+    \item Camera delay is fixed and known
+    \item Target velocity is 70 m/s
+    \item Pursuer initial velocity is 90 m/s
+    \item Simulation stops as soon as magnitude of relative target - interceptor range stops decreasing
+\end{itemize}
+
+\subsection{Non maneuring target}
+\label{sec:non_maneur_simulation_scenarios}
+
+\subsubsection{Tail-Chase}
+\label{sec:tail-chase}
+
+The initial LOS azimuth and elevation are each varied over
+$\{0^\circ, 15^\circ, 30^\circ, 45^\circ, 60^\circ\}$ in every case, giving 25 engagement
+geometries per case. The cases differ in the initial heading error, as listed in
+Table~\ref{tab:scenario_matrix_tail}.
+
 \begin{table}[htbp]
-\centering
-\caption{Planned simulation scenario matrix (placeholder).}
-\label{tab:scenario_matrix}
-\small
-\begin{tabularx}{\textwidth}{@{}lXXX@{}}
-\toprule
-Case & Initial condition & Camera timing & Evaluation goal\\
-\midrule
-{[Scenario A]} & [Specify] & 30 Hz; delay [specify] & [Specify]\\
-{[Scenario B]} & [Specify] & [Specify] & [Specify]\\
-\bottomrule
-\end{tabularx}
+    \centering
+    \caption{Tail-chase simulation scenarious}
+    \label{tab:scenario_matrix_tail}
+    \small
+    \begin{tabularx}{\textwidth}{@{}c l X X@{}}
+        \toprule
+        No. & Case & Azimuthal heading error & Elevational heading error \\
+        \midrule
+        1 & Tail-chase & $0^\circ$   & $0^\circ$   \\
+        2 & Tail-chase & $15^\circ$  & $0^\circ$   \\
+        3 & Tail-chase & $-15^\circ$ & $0^\circ$   \\
+        4 & Tail-chase & $0^\circ$   & $15^\circ$  \\
+        5 & Tail-chase & $0^\circ$   & $-15^\circ$ \\
+        6 & Tail-chase & $15^\circ$  & $15^\circ$  \\
+        7 & Tail-chase & $-15^\circ$ & $-15^\circ$ \\
+        \bottomrule
+    \end{tabularx}
 \end{table}
+
+\subsubsection{Side engagement}
+
+Initial LOS azimuth is varied over $\{75^\circ, 90^\circ, 105^\circ, 120^\circ, 135^\circ\}$, LOS elevation variation stays the same as defined in Sectoin~\ref{sec:tail-chase}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Side simulation scenarious}
+    \label{tab:scenario_matrix_side}
+    \small
+    \begin{tabularx}{\textwidth}{@{}c l X X@{}}
+        \toprule
+        No. & Case & Azimuthal heading error & Elevational heading error \\
+        \midrule
+        8 & Side & $0^\circ$   & $0^\circ$    \\
+        9 & Side & $15^\circ$  & $0^\circ$    \\
+        10 & Side & $-15^\circ$ & $0^\circ$   \\
+        11 & Side & $0^\circ$   & $15^\circ$  \\
+        12 & Side & $0^\circ$   & $-15^\circ$ \\
+        13 & Side & $15^\circ$  & $15^\circ$  \\
+        14 & Side & $-15^\circ$ & $-15^\circ$ \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsubsection{Head on engagement}
+Initial LOS azimuth is varied over $\{140^\circ, 150^\circ, 160^\circ, 170^\circ, 180^\circ\}$, Initial LOS elevation is varied over $\{0^\circ, 5^\circ, 10^\circ, 15^\circ\}$
+
+\begin{table}[htbp]
+    \centering
+    \caption{Head on simulation scenarious}
+    \label{tab:scenario_matrix_head}
+    \small
+    \begin{tabularx}{\textwidth}{@{}c l X X@{}}
+        \toprule
+        No. & Case & Azimuthal heading error & Elevational heading error \\
+        \midrule
+        15 & Head on & $0^\circ$   & $0^\circ$    \\
+        16 & Head on & $15^\circ$  & $0^\circ$    \\
+        17 & Head on & $-15^\circ$ & $0^\circ$   \\
+        18 & Head on & $0^\circ$   & $15^\circ$  \\
+        19 & Head on & $0^\circ$   & $-15^\circ$ \\
+        20 & Head on & $15^\circ$  & $15^\circ$  \\
+        21 & Head on & $-15^\circ$ & $-15^\circ$ \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Maneuring target}
+
+\paragraph{Simulation scenario setup}
+The process is mostly the same as in Section~\ref{sec:non_maneur_simulation_scenarios}
+With only difference being that here it is assumed that interceptor is initially on collision course hance initial heading errors are $0^\circ$. But now target excites maneurs in different planes.
+
+
+\subsubsection{Conditions descripton}
+\label{sec:maneur-conditions}
+
+Initial LOS angles are the same for each case {Tail-Chase, Side engagement, Head-On engagement} as in Section~\ref{sec:non_maneur_simulation_scenarios}. For each of this scenario target maneurs described in Table~\ref{tab:maneuver_scenario_matrix} are simulated. Target starts to excite maneur when relative distance beetwean it and interceptor is $\leq 300$ meters
+
+\begin{table}[htbp]
+    \centering
+    \caption{Target maneuvers}
+    \label{tab:maneuver_scenario_matrix}
+    \small
+    \begin{tabularx}{\textwidth}{@{}c X X@{}}
+        \toprule
+        No. & $a_Y$, g & $a_Z$, g \\
+        \midrule
+        1 & $1$  & $0$  \\
+        2 & $-1$ & $0$  \\
+        3 & $0$  & $1$  \\
+        4 & $0$  & $-1$ \\
+        5 & $1$  & $1$  \\
+        6 & $-1$ & $-1$ \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+
+
 \section{Signals, Logs, and Post-Processing}
-\writerhint{List all recorded quantities, sampling/time references, units, frames, and calculations performed before plotting or comparing results.}
+
+
