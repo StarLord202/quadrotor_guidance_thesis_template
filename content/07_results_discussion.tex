@@ -1,8 +1,174 @@
 \chapter{Simulation Results and Discussion}\label{chap:results}
-\section{Performance Measures and Reporting Conventions}
-\writerhint{Define only metrics you actually compute; give units, coordinate frames, evaluation windows, and pass/fail criteria when appropriate.}
-\section{Linear Closed-Loop Results}
-\writerhint{Present findings from Chapter~\ref{chap:lqi} with figures, numerical tables, and a discussion of what the linear model does and does not demonstrate.}
+
+After we have established all required block to create full nonlinear model of guidance process we moving to presenting and discussing results of this simulation. This chapter is dedicated to results overview, comparison and key findings.
+
+\section{Performance Measures}
+For each run of simulation minimal absolute error $e_{\min} = \min_{t \in [0, t_f]} \lVert T^{I}(t) - P^{I}(t) \rVert$ with time of it's accurance is recorded. Interception is achieved if $e_{\min} \leq 4$ m
+\section{Non maneuring target results}
+Recalling definition of engagement from Section~\ref{sec:non_maneur_simulation_scenarios} here results are provided.
+
+\subsection{Tail chase}
+In this subsection comprehensive results for Tail chase scenarious as defined in Section~\ref{sec:tail-chase} are provided
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{figures/results/tail/TVMS_0070_MANEUR_R_0900_GY_0000_GZ_0000_VHEDEG_0000_HHEDEG_0000_N_0003_INT_OFF_minerr}
+    \caption{Tail chase already on collision course results}
+    \label{fig:tail_chace_coll_course}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{figures/results/tail/TVMS_0070_MANEUR_R_0900_GY_0000_GZ_0000_VHEDEG_0015_HHEDEG_0000_N_0003_INT_OFF_minerr}
+    \caption{Tail chase vertical heading error = $15^\circ$ }
+    \label{fig:tail_chase_vhedeg_15}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{figures/results/tail/TVMS_0070_MANEUR_R_0900_GY_0000_GZ_0000_VHEDEG_-015_HHEDEG_0000_N_0003_INT_OFF_minerr}
+    \caption{Tail chase vertical heading error = -$15^\circ$ }
+    \label{fig:tail_chase_vhedeg_-15}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{figures/results/tail/TVMS_0070_MANEUR_R_0900_GY_0000_GZ_0000_VHEDEG_0000_HHEDEG_0015_N_0003_INT_OFF_minerr}
+    \caption{Tail chase horizontal heading error = $15^\circ$ }
+    \label{fig:tail_chase_hhedeg_15}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{figures/results/tail/TVMS_0070_MANEUR_R_0900_GY_0000_GZ_0000_VHEDEG_0000_HHEDEG_-015_N_0003_INT_OFF_minerr}
+    \caption{Tail chase horizontal heading error = -$15^\circ$ }
+    \label{fig:tail_chase_hhedeg_-15}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{figures/results/tail/TVMS_0070_MANEUR_R_0900_GY_0000_GZ_0000_VHEDEG_0015_HHEDEG_0015_N_0003_INT_OFF_minerr}
+    \caption{Tail chase horizontal heading error = $15^\circ$ vertical heading error = $15^\circ$}
+    \label{fig:tail_chase_hhedeg_15_vhedeg_15}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{figures/results/tail/TVMS_0070_MANEUR_R_0900_GY_0000_GZ_0000_VHEDEG_-015_HHEDEG_-015_N_0003_INT_OFF_minerr}
+    \caption{Tail chase horizontal heading error = -$15^\circ$ vertical heading error = -$15^\circ$}
+    \label{fig:tail_chase_hhedeg_-15_vhedeg_-15}
+\end{figure}
+
+\FloatBarrier
+
+\subsection{Side engagement}
+By analogy with previous section results for sideways egagement defined in Section~\ref{sec:side-engagement} are provided.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{figures/results/side/TVMS_0070_MANEUR_R_0900_GY_0000_GZ_0000_VHEDEG_0000_HHEDEG_0000_N_0003_INT_OFF_minerr}
+    \caption{Side engagement already on collision course results}
+    \label{fig:side_engagement_coll_course}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{figures/results/side/TVMS_0070_MANEUR_R_0900_GY_0000_GZ_0000_VHEDEG_0020_HHEDEG_0000_N_0003_INT_OFF_minerr}
+    \caption{Side engagement vertical heading error = $15^\circ$ }
+    \label{fig:side_engagement_vhedeg_15}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{figures/results/side/TVMS_0070_MANEUR_R_0900_GY_0000_GZ_0000_VHEDEG_-020_HHEDEG_0000_N_0003_INT_OFF_minerr}
+    \caption{Side engagementvertical heading error = -$15^\circ$ }
+    \label{fig:side_engagement_vhedeg_-15}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{figures/results/side/TVMS_0070_MANEUR_R_0900_GY_0000_GZ_0000_VHEDEG_0000_HHEDEG_0020_N_0003_INT_OFF_minerr}
+    \caption{Side engagement horizontal heading error = $15^\circ$ }
+    \label{fig:side_engagement_hhedeg_15}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{figures/results/side/TVMS_0070_MANEUR_R_0900_GY_0000_GZ_0000_VHEDEG_0000_HHEDEG_-020_N_0003_INT_OFF_minerr}
+    \caption{Side engagement horizontal heading error = -$15^\circ$ }
+    \label{fig:side_engagement_hhedeg_-15}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{figures/results/side/TVMS_0070_MANEUR_R_0900_GY_0000_GZ_0000_VHEDEG_0020_HHEDEG_0020_N_0003_INT_OFF_minerr}
+    \caption{Side engagement horizontal heading error = $15^\circ$ vertical heading error = $15^\circ$}
+    \label{fig:side_engagement_hhedeg_15_vhedeg_15}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{figures/results/side/TVMS_0070_MANEUR_R_0900_GY_0000_GZ_0000_VHEDEG_-020_HHEDEG_-020_N_0003_INT_OFF_minerr}
+    \caption{Side engagement horizontal heading error = -$15^\circ$ vertical heading error = -$15^\circ$}
+    \label{fig:side_engagement_hhedeg_-15_vhedeg_-15}
+\end{figure}
+
+\FloatBarrier
+
+\subsection{Head-on engagement}
+By analogy with previous section results for head on egagement defined in Section~\ref{sec:head-engagement} are provided.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{figures/results/head/TVMS_-070_MANEUR_R_0900_GY_0000_GZ_0000_VHEDEG_0000_HHEDEG_0000_N_0003_INT_OFF_minerr}
+    \caption{Head-on engagement already on collision course results}
+    \label{fig:Head-on_engagement_coll_course}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{figures/results/head/TVMS_-070_MANEUR_R_0900_GY_0000_GZ_0000_VHEDEG_0015_HHEDEG_0000_N_0005_INT_OFF_minerr}
+    \caption{Head-on engagement vertical heading error = $15^\circ$ }
+    \label{fig:Head-on_engagement_vhedeg_15}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{figures/results/head/TVMS_-070_MANEUR_R_0900_GY_0000_GZ_0000_VHEDEG_-015_HHEDEG_0000_N_0005_INT_OFF_minerr}
+    \caption{Head-on engagement vertical heading error = -$15^\circ$ }
+    \label{fig:Head-on_engagement_vhedeg_-15}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{figures/results/head/TVMS_-070_MANEUR_R_0900_GY_0000_GZ_0000_VHEDEG_0000_HHEDEG_0015_N_0005_INT_OFF_minerr}
+    \caption{Head-on engagement horizontal heading error = $15^\circ$ }
+    \label{fig:Head-on_engagement_hhedeg_15}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{figures/results/head/TVMS_-070_MANEUR_R_0900_GY_0000_GZ_0000_VHEDEG_0000_HHEDEG_-015_N_0005_INT_OFF_minerr}
+    \caption{Head-on engagement horizontal heading error = -$15^\circ$ }
+    \label{fig:sHead-on_engagement_hhedeg_-15}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{figures/results/head/TVMS_-070_MANEUR_R_0900_GY_0000_GZ_0000_VHEDEG_0015_HHEDEG_0015_N_0005_INT_OFF_minerr}
+    \caption{Head-on engagement horizontal heading error = $15^\circ$ vertical heading error = $15^\circ$}
+    \label{fig:Head-on_engagement_hhedeg_15_vhedeg_15}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{figures/results/head/TVMS_-070_MANEUR_R_0900_GY_0000_GZ_0000_VHEDEG_-015_HHEDEG_-015_N_0005_INT_OFF_minerr}
+    \caption{Head-on engagement horizontal heading error = -$15^\circ$ vertical heading error = -$15^\circ$}
+    \label{fig:Head-on_engagement_hhedeg_-15_vhedeg_-15}
+\end{figure}
+
+\FloatBarrier
+
 \section{Nonlinear Guidance-Loop Results}
 \writerhint{Present complete-loop simulation results from Chapter~\ref{chap:homing} without overstating real-world applicability.}
 \section{Effect of 30 Hz Sampling and Fixed Latency}
