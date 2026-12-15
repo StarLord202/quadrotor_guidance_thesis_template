@@ -124,8 +124,19 @@ All simulation scenarios share same set of rules and initial conditions which is
     \item Simulation stops as soon as magnitude of relative target - interceptor range stops decreasing
 \end{itemize}
 
+\paragraph{Collision course}
+Before proceeding with initial condition we firstly define, what it means to be on collision course. As shown in Figure~\ref{collision_course} collision can be described with triangle that relate target velocity resolved in inertial frame, pursuer velocity resolved in inertial frame and LOS vector resolved in inertial frame. Given initial LOS vector and initial target velocity vector we can specify pursuer initial velocity vector that lies on collision course. Because magnitude of pursuer velocity is bounded to be 90 m/s this initial velocity vector is parametrized with it's heading and flight path angles. 
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{figures/3d_collision_triangle.png}
+    \caption{delay block}
+    \label{fig:collision_course}
+\end{figure}
+
+
 \paragraph{Initial heading error}
-For non-maneuring target it is proposed to simulate engagement when interceptor is initially on collision course and when it initially disturbed from collision course. And being on collision course means:    
+For non-maneuring target it is proposed to simulate engagement when interceptor is initially on collision course and when it initially disturbed from collision course. 
 
 \subsection{Non maneuring target}
 \label{sec:non_maneur_simulation_scenarios}
@@ -201,12 +212,12 @@ Initial LOS angles are the same for each case {Tail-Chase, Side engagement, Head
         \toprule
         No. & $a_Y$, g & $a_Z$, g \\
         \midrule
-        1 & $1$  & $0$  \\
-        2 & $-1$ & $0$  \\
-        3 & $0$  & $1$  \\
-        4 & $0$  & $-1$ \\
-        5 & $1$  & $1$  \\
-        6 & $-1$ & $-1$ \\
+        1 & $3$  & $0$  \\
+        2 & $-3$ & $0$  \\
+        3 & $0$  & $3$  \\
+        4 & $0$  & $-3$ \\
+        5 & $3$  & $3$  \\
+        6 & $-3$ & $-3$ \\
         \bottomrule
     \end{tabularx}
 \end{table}
