@@ -122,21 +122,22 @@ All simulation scenarios share same set of rules and initial conditions which is
     \item Target velocity is 70 m/s
     \item Pursuer initial velocity is 90 m/s
     \item Simulation stops as soon as magnitude of relative target - interceptor range stops decreasing
+    \item Navigation constant $N$ is set to 3 if not stated otherwise
 \end{itemize}
 
 \paragraph{Collision course}
-Before proceeding with initial condition we firstly define, what it means to be on collision course. As shown in Figure~\ref{collision_course} collision can be described with triangle that relate target velocity resolved in inertial frame, pursuer velocity resolved in inertial frame and LOS vector resolved in inertial frame. Given initial LOS vector and initial target velocity vector we can specify pursuer initial velocity vector that lies on collision course. Because magnitude of pursuer velocity is bounded to be 90 m/s this initial velocity vector is parametrized with it's heading and flight path angles. 
+Before proceeding with initial condition we firstly define, what it means to be on collision course. As shown in Figure~\ref{fig:collision_course} collision can be described with triangle that relate target velocity resolved in inertial frame, pursuer velocity resolved in inertial frame and LOS vector resolved in inertial frame. Given initial LOS vector and initial target velocity vector we can specify pursuer initial velocity vector that lies on collision course. Because magnitude of pursuer velocity is bounded to be 90 m/s this initial velocity vector is parametrized with it's heading and flight path angles. 
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.9\textwidth]{figures/3d_collision_triangle.png}
-    \caption{delay block}
+    \caption{Collision triangle definition}
     \label{fig:collision_course}
 \end{figure}
 
 
 \paragraph{Initial heading error}
-For non-maneuring target it is proposed to simulate engagement when interceptor is initially on collision course and when it initially disturbed from collision course. 
+For non-maneuring target it is proposed to simulate engagement when interceptor is initially on collision course and when it initially disturbed from collision course by horizontal and vertical heading errors.
 
 \subsection{Non maneuring target}
 \label{sec:non_maneur_simulation_scenarios}
@@ -149,7 +150,7 @@ For non-maneuring target we define initial conditions into three engagement mode
     \item Head-On engagement
 \end{itemize}
 
-They differ only in initial LOS azimuth angle.
+They differ only in initial LOS azimuth angle and in range of initial LOS elevation angles.
 
 For each ot this mode initial headings errors are varied according to Table ~\ref{tab:scenario_matrix}
 
@@ -189,6 +190,7 @@ Initial LOS azimuth is varied over $\{75^\circ, 90^\circ, 105^\circ, 120^\circ, 
 
 \subsubsection{Head on engagement}
 \label{sec:head-engagement}
+For head on engagement LOS elevation angles $> 15^\circ$ failed to intercept target in every test scenario, hance it is proposed to simulate narrower set of initial values.
 Initial LOS azimuth is varied over $\{140^\circ, 150^\circ, 160^\circ, 170^\circ, 180^\circ\}$, Initial LOS elevation is varied over $\{0^\circ, 5^\circ, 10^\circ, 15^\circ\}$
 
 \subsection{Maneuring target}
@@ -198,7 +200,7 @@ The process is mostly the same as in Section~\ref{sec:non_maneur_simulation_scen
 With only difference being that here it is assumed that interceptor is initially on collision course hance initial heading errors are $0^\circ$. But now target excites maneurs in different planes.
 
 
-\subsubsection{Conditions descripton}
+\subsubsection{Conditions description}
 \label{sec:maneur-conditions}
 
 Initial LOS angles are the same for each case {Tail-Chase, Side engagement, Head-On engagement} as in Section~\ref{sec:non_maneur_simulation_scenarios}. For each of this scenario target maneurs described in Table~\ref{tab:maneuver_scenario_matrix} are simulated. Target starts to excite maneur when time to go is $\leq 15s$.

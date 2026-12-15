@@ -1,4 +1,15 @@
+% Requires graphicx and caption in the main preamble.
 \chapter{Simulation Results and Discussion}\label{chap:results}
+\begingroup
+% Non-floating figures: preserve order and pack as normal page content.
+\raggedbottom
+\captionsetup[figure]{font=small,skip=2pt,belowskip=0pt}
+\newenvironment{compactresultfigure}{%
+    \par\addvspace{4pt}\noindent\begin{minipage}{\linewidth}%
+    \centering\captionsetup{type=figure}%
+}{%
+    \end{minipage}\par\addvspace{4pt}%
+}
 
 After we have established all required block to create full nonlinear model of guidance process we moving to presenting and discussing results of this simulation. This chapter is dedicated to results overview, comparison and key findings.
 
@@ -7,159 +18,172 @@ For each run of simulation minimal absolute error $e_{\min} = \min_{t \in [0, t_
 \section{Non maneuring target results}
 Recalling definition of engagement modes from Section~\ref{sec:non_maneur_simulation_scenarios} here results are provided. For each mode we provide the best case and the worst case charts, that mean case where the most amount of engagements ended up intercepting target, and the least amount of engagements ended up interceptin target respectically. If multiple cases have the same number of interceptions case with the lowest and highest mean error $e_{\min}$ is selected respectically.
 
-For each mode also result matrix is provided, on it's $\mathbf{X}$ axis initial LOS azimuth angle in degrees is showed, and on it's $\mathbf{Y}$ axis initial LOS elevation angle in degrees is showed. Each such cell contains configuration of initial heading errors to which the interception has not been achieved. 
+For each mode also result matrix is provided, on it's $\mathbf{X}$ axis initial LOS azimuth angle in degrees is showed, and on it's $\mathbf{Y}$ axis initial LOS elevation angle in degrees is showed. Each such cell contains configuration of initial heading errors to which the interception has not been achieved.
 
 \subsection{Tail chase}
 Figure~\ref{fig:tail_chace_best} shows the best result for Tail Chase mode. Figure~\ref{fig:tail_chase_hhedeg_15_vhedeg_15} shows the worst result for Tail Chase mode. Figure~\ref{fig:tail_chase_matrix} displays matrix comparison of failed engagements.
 
-\begin{figure}[htbp]
+\begin{compactresultfigure}
     \centering
-    \includegraphics[width=0.9\textwidth]{figures/results/tail/TVMS_0070_MANEUR_R_0900_GY_0000_GZ_0000_VHEDEG_0000_HHEDEG_0000_N_0003_INT_OFF_minerr}
+    \includegraphics[width=0.9\linewidth,height=0.40\textheight,keepaspectratio]{figures/results/tail/TVMS_0070_MANEUR_R_0900_GY_0000_GZ_0000_VHEDEG_0000_HHEDEG_0000_N_0003_INT_OFF_minerr}
     \caption{Best of tail chase that corresponds to $0^\circ$ both vertical and horizontal heading errors}
     \label{fig:tail_chace_best}
-\end{figure}
+\end{compactresultfigure}
 
-\begin{figure}[htbp]
+\begin{compactresultfigure}
     \centering
-    \includegraphics[width=0.9\textwidth]{figures/results/tail/TVMS_0070_MANEUR_R_0900_GY_0000_GZ_0000_VHEDEG_0015_HHEDEG_0015_N_0003_INT_OFF_minerr}
+    \includegraphics[width=0.9\linewidth,height=0.40\textheight,keepaspectratio]{figures/results/tail/TVMS_0070_MANEUR_R_0900_GY_0000_GZ_0000_VHEDEG_0015_HHEDEG_0015_N_0003_INT_OFF_minerr}
     \caption{Worst of tail chase that corresponds to horizontal heading error = $15^\circ$ and vertical heading error = $15^\circ$}
     \label{fig:tail_chase_hhedeg_15_vhedeg_15}
-\end{figure}
+\end{compactresultfigure}
 
-\begin{figure}[htbp]
+\begin{compactresultfigure}
     \centering
-    \includegraphics[width=0.9\textwidth]{figures/results/tail/matrix.png}
+    \includegraphics[width=0.9\linewidth,height=0.40\textheight,keepaspectratio]{figures/results/tail/matrix.png}
     \caption{Matrix comparison of initial conditions that failed to inrercept target}
     \label{fig:tail_chase_matrix}
-\end{figure}
-
-
-\FloatBarrier
+\end{compactresultfigure}
 
 \subsection{Side engagement}
 By analogy with previous section results for sideways engagement defined in Section~\ref{sec:side-engagement} are provided.
 
-\begin{figure}[htbp]
+\begin{compactresultfigure}
     \centering
-    \includegraphics[width=0.9\textwidth]{figures/results/side/TVMS_0070_MANEUR_R_0900_GY_0000_GZ_0000_VHEDEG_0000_HHEDEG_0000_N_0003_INT_OFF_minerr.png}
+    \includegraphics[width=0.9\linewidth,height=0.40\textheight,keepaspectratio]{figures/results/side/TVMS_0070_MANEUR_R_0900_GY_0000_GZ_0000_VHEDEG_0000_HHEDEG_0000_N_0003_INT_OFF_minerr.png}
     \caption{Best of side engagement that corresponds to $0^\circ$ both vertical and horizontal heading errors}
     \label{fig:side_best}
-\end{figure}
+\end{compactresultfigure}
 
-\begin{figure}[htbp]
+\begin{compactresultfigure}
     \centering
-    \includegraphics[width=0.9\textwidth]{figures/results/side/TVMS_0070_MANEUR_R_0900_GY_0000_GZ_0000_VHEDEG_0015_HHEDEG_0015_N_0003_INT_OFF_minerr.png}
+    \includegraphics[width=0.9\linewidth,height=0.40\textheight,keepaspectratio]{figures/results/side/TVMS_0070_MANEUR_R_0900_GY_0000_GZ_0000_VHEDEG_0015_HHEDEG_0015_N_0003_INT_OFF_minerr.png}
     \caption{Worst of side engagement that corresponds to horizontal heading error = $15^\circ$ and vertical heading error = $15^\circ$}
     \label{fig:side_hhedeg_15_vhedeg_15}
-\end{figure}
+\end{compactresultfigure}
 
-\begin{figure}[htbp]
+\begin{compactresultfigure}
     \centering
-    \includegraphics[width=0.9\textwidth]{figures/results/side/matrix.png}
+    \includegraphics[width=0.9\linewidth,height=0.40\textheight,keepaspectratio]{figures/results/side/matrix.png}
     \caption{Matrix comparison of initial conditions that failed to inrercept target}
     \label{fig:side_matrix}
-\end{figure}
+\end{compactresultfigure}
 
-\FloatBarrier
+
 
 \subsection{Head-on engagement}
-By analogy with previous section results for head on egagement defined in Section~\ref{sec:head-engagement} are provided.
+By analogy with previous section results for head on egagement defined in Section~\ref{sec:head-engagement} are provided. For simulation of head-on engagement scenarious navigation constant $N=5$ has been used.
 
-\begin{figure}[htbp]
+\begin{compactresultfigure}
     \centering
-    \includegraphics[width=0.9\textwidth]{figures/results/head/TVMS_-070_MANEUR_R_0900_GY_0000_GZ_0000_VHEDEG_0000_HHEDEG_0000_N_0003_INT_OFF_minerr.png}
+    \includegraphics[width=0.9\linewidth,height=0.40\textheight,keepaspectratio]{figures/results/head/TVMS_-070_MANEUR_R_0900_GY_0000_GZ_0000_VHEDEG_0000_HHEDEG_0000_N_0003_INT_OFF_minerr.png}
     \caption{Best of Head-ON engagement that corresponds to $0^\circ$ both vertical and horizontal heading errors}
     \label{fig:head_on_best}
-\end{figure}
+\end{compactresultfigure}
 
-\begin{figure}[htbp]
+\begin{compactresultfigure}
     \centering
-    \includegraphics[width=0.9\textwidth]{figures/results/head/TVMS_-070_MANEUR_R_0900_GY_0000_GZ_0000_VHEDEG_-015_HHEDEG_-015_N_0005_INT_OFF_minerr.png}
+    \includegraphics[width=0.9\linewidth,height=0.40\textheight,keepaspectratio]{figures/results/head/TVMS_-070_MANEUR_R_0900_GY_0000_GZ_0000_VHEDEG_-015_HHEDEG_-015_N_0005_INT_OFF_minerr.png}
     \caption{Worst of Head-ON engagement that corresponds to horizontal heading error = $-15^\circ$ and vertical heading error = $-15^\circ$}
     \label{fig:head_on_hhedeg_-15_vhedeg_-15}
-\end{figure}
+\end{compactresultfigure}
 
-\begin{figure}[htbp]
+\begin{compactresultfigure}
     \centering
-    \includegraphics[width=0.9\textwidth]{figures/results/head/matrix.png}
+    \includegraphics[width=0.9\linewidth,height=0.40\textheight,keepaspectratio]{figures/results/head/matrix.png}
     \caption{Matrix comparison of initial conditions that failed to inrercept target}
     \label{fig:head_on_matrix}
-\end{figure}
+\end{compactresultfigure}
 
-\FloatBarrier
+
 
 \section{Maneuring Target Results}
 By analogy to previous section results for maneuring target are provided here.
 
 \subsection{Tail chase}
 
-\begin{figure}[htbp]
+\begin{compactresultfigure}
     \centering
-    \includegraphics[width=0.9\textwidth]{figures/results/maneur/tail/TVMS_0070_GY_0000_GZ_0003_VHEDEG_0000_HHEDEG_0000_N_0003_INT_OFF_minerr.png}
-    \caption{of maneuring target for tail chase engagement that corresponds to $z=3g$}
+    \includegraphics[width=0.9\linewidth,height=0.40\textheight,keepaspectratio]{figures/results/maneur/tail/TVMS_0070_GY_0000_GZ_0003_VHEDEG_0000_HHEDEG_0000_N_0003_INT_OFF_minerr.png}
+    \caption{Best of maneuring target for tail chase engagement that corresponds to $a_{z}=3g$}
     \label{fig:maneur_tail_best}
-\end{figure}
+\end{compactresultfigure}
 
-\begin{figure}[htbp]
+\begin{compactresultfigure}
     \centering
-    \includegraphics[width=0.9\textwidth]{figures/results/maneur/tail/TVMS_0070_GY_-003_GZ_-003_VHEDEG_0000_HHEDEG_0000_N_0003_INT_OFF_minerr.png}
-    \caption{Worst of maneuring target for tail chase engagement that corresponds to $y=-3g$ and $z=-3g$}
+    \includegraphics[width=0.9\linewidth,height=0.40\textheight,keepaspectratio]{figures/results/maneur/tail/TVMS_0070_GY_-003_GZ_-003_VHEDEG_0000_HHEDEG_0000_N_0003_INT_OFF_minerr.png}
+    \caption{Worst of maneuring target for tail chase engagement that corresponds to $a_{y}=-3g$ and $a_{z}=-3g$}
     \label{fig:maneur_tail_worst}
-\end{figure}
+\end{compactresultfigure}
 
-\begin{figure}[htbp]
+\begin{compactresultfigure}
     \centering
-    \includegraphics[width=0.9\textwidth]{figures/results/maneur/tail/matrix.png}
+    \includegraphics[width=0.9\linewidth,height=0.40\textheight,keepaspectratio]{figures/results/maneur/tail/matrix.png}
     \caption{Matrix comparison of maneur conditions that failed to inrercept target in tail chase engagement}
     \label{fig:menaur_tail_matrix}
-\end{figure}
+\end{compactresultfigure}
 
-\FloatBarrier
+
 
 \subsection{Side engagement}
 
-\begin{figure}[htbp]
+\begin{compactresultfigure}
     \centering
-    \includegraphics[width=0.9\textwidth]{figures/results/maneur/side/TVMS_0070_GY_0000_GZ_0003_VHEDEG_0000_HHEDEG_0000_N_0003_INT_OFF_minerr.png}
-    \caption{Best of maneuring target for side engagement that corresponds to $z=3g$}
+    \includegraphics[width=0.9\linewidth,height=0.40\textheight,keepaspectratio]{figures/results/maneur/side/TVMS_0070_GY_0000_GZ_0003_VHEDEG_0000_HHEDEG_0000_N_0003_INT_OFF_minerr.png}
+    \caption{Best of maneuring target for side engagement that corresponds to $a_{z}=3g$}
     \label{fig:maneur_side_best}
-\end{figure}
+\end{compactresultfigure}
 
-\begin{figure}[htbp]
+\begin{compactresultfigure}
     \centering
-    \includegraphics[width=0.9\textwidth]{figures/results/maneur/side/TVMS_0070_GY_-003_GZ_-003_VHEDEG_0000_HHEDEG_0000_N_0003_INT_OFF_minerr.png}
-    \caption{Worst of maneuring target for side engagement that corresponds to $y=-3g$ and $z=-3g$}
+    \includegraphics[width=0.9\linewidth,height=0.40\textheight,keepaspectratio]{figures/results/maneur/side/TVMS_0070_GY_-003_GZ_-003_VHEDEG_0000_HHEDEG_0000_N_0003_INT_OFF_minerr.png}
+    \caption{Worst of maneuring target for side engagement that corresponds to $a_{y}=-3g$ and $a_{z}=-3g$}
     \label{fig:maneur_side_worst}
-\end{figure}
+\end{compactresultfigure}
 
-\begin{figure}[htbp]
+\begin{compactresultfigure}
     \centering
-    \includegraphics[width=0.9\textwidth]{figures/results/maneur/side/matrix.png}
+    \includegraphics[width=0.9\linewidth,height=0.40\textheight,keepaspectratio]{figures/results/maneur/side/matrix.png}
     \caption{Matrix comparison of maneur conditions that failed to inrercept target in side engagement}
     \label{fig:maneur_side_matrix}
-\end{figure}
+\end{compactresultfigure}
 
-\FloatBarrier
+
 
 \subsection{Head On engagement}
+For simulation of head-on engagement scenarious navigation constant $N=5$ has been used.
 
-\begin{figure}[htbp]
+\begin{compactresultfigure}
     \centering
-    \includegraphics[width=0.9\textwidth]{figures/results/maneur/head/TVMS_-070_GY_0000_GZ_0003_VHEDEG_0000_HHEDEG_0000_N_0005_INT_OFF_minerr.png}
-    \caption{Best of maneuring target for head on engagement that corresponds to $z=3g$}
+    \includegraphics[width=0.9\linewidth,height=0.40\textheight,keepaspectratio]{figures/results/maneur/head/TVMS_-070_GY_0000_GZ_0003_VHEDEG_0000_HHEDEG_0000_N_0005_INT_OFF_minerr.png}
+    \caption{Best of maneuring target for head on engagement that corresponds to $a_{z}=3g$}
     \label{fig:maneur_head_on_best}
-\end{figure}
+\end{compactresultfigure}
 
-\begin{figure}[htbp]
+\begin{compactresultfigure}
     \centering
-    \includegraphics[width=0.9\textwidth]{figures/results/maneur/head/TVMS_-070_GY_-003_GZ_-003_VHEDEG_0000_HHEDEG_0000_N_0005_INT_OFF_minerr.png}
-    \caption{Worst of maneuring target for head on engagement that corresponds to $y=-3g$ and $z=-3g$}
+    \includegraphics[width=0.9\linewidth,height=0.40\textheight,keepaspectratio]{figures/results/maneur/head/TVMS_-070_GY_-003_GZ_-003_VHEDEG_0000_HHEDEG_0000_N_0005_INT_OFF_minerr.png}
+    \caption{Worst of maneuring target for head on engagement that corresponds to $a_{y}=-3g$ and $a_{z}=-3g$}
     \label{fig:maneur_head_on_worst}
-\end{figure}
+\end{compactresultfigure}
 
-\begin{figure}[htbp]
+\begin{compactresultfigure}
     \centering
-    \includegraphics[width=0.9\textwidth]{figures/results/maneur/head/matrix.png}
+    \includegraphics[width=0.9\linewidth,height=0.40\textheight,keepaspectratio]{figures/results/maneur/head/matrix.png}
     \caption{Matrix comparison of maneur conditions that failed to inrercept target in side engagement}
     \label{fig:maneur_head_on_matrix}
-\end{figure}
+\end{compactresultfigure}
+
+
+\endgroup
+
+\section{Summary}
+
+As results have shown proposed architecture is quite sensitive to engagement initial LOS angles, heading errors and target maneures.
+
+\paragraph{Initial LOS angles influence analysis:} \textbf{Tail-Chase engagement} achieved interception for every combination of initial LOS angles with no heading errors, whereas \textbf{Side Engagement} and \textbf{Head ON engagement} significantly degrades with combinations of high initial azimuth LOS and elevation LOS angles. Our experiments have shown that this could be omitted when increasing initial range of engagement and therefore increasing overall engagement time, but this is rather not possible in practice because of limitations of detection capabilities.
+
+\paragraph{Initial heading errors influence analysis:} Our experiments have shown that initial heading errors have signigicant impact on guidance perfomance. The most robust scenario to initial heading errors is \textbf{Tail-Chase engagement} where only two initial LOS angles combinations as shown in Figure~\ref{fig:tail_chase_matrix} have failed to intercept target with initial heading errors, while the most sensitive scenario is \textbf{Head ON engagement} as shown in fIGURE~\ref{fig:head_on_hhedeg_-15_vhedeg_-15} in it's worst case only two initial LOS angles combinations achieved interception when initial heading errors have been introduced. \textbf{Side Engagement} sits beetwean them, because as shown in Figure~\ref{fig:side_matrix} among initial LOS angles configurations that achieved interception without heading errors, only two of them degraded thus making it less sensitive that \textbf{Head ON engagement}, but since more initial heading errors configurations led to interception failure it makes this scenario more sensitive that \textbf{Tail-Chase engagement}. As with initial LOS angles influence - increasing initial range of engagement helps to reduce negative effects of heading errors.
+
+\paragraph{Target maneures influence analysis:} This type of disturbance is the most influential, because as have been shown in Figure~\ref{fig:maneur_tail_worst} and in Figure~\ref{fig:maneur_side_worst} in worst case scenarion both \textbf{Tail-Chase engagement} and \textbf{Side engagement} completelt fail to intercept target. Only \textbf{Head ON engagement} still achieve interception in some initial LOS angles configurations. 
+
+
