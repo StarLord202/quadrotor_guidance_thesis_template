@@ -1,0 +1,103 @@
+\chapter*{List of Symbols}
+\addcontentsline{toc}{chapter}{List of Symbols}
+
+Bold symbols are used for vectors and matrices where indicated. Superscripts
+identify the frame in which vector components are expressed; for example,
+$\bm v^B$ is a vector resolved in body frame $B$. The transformation matrix
+$\bm C_{A\rightarrow B}$ maps components from frame $A$ to frame $B$. Symbols
+that are reused in different contexts are identified below.
+
+\small
+\begin{longtable}{@{}>{\centering\arraybackslash}p{0.23\textwidth} >{\raggedright\arraybackslash}p{0.58\textwidth} >{\raggedright\arraybackslash}p{0.13\textwidth}@{}}
+\toprule
+\textbf{Symbol} & \textbf{Description} & \textbf{Unit}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Symbol} & \textbf{Description} & \textbf{Unit}\\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r@{}}{\small Continued on next page}\\
+\endfoot
+\bottomrule
+\endlastfoot
+
+\multicolumn{3}{@{}l}{\textbf{Frames and transformations}}\\
+$N$ (frame) & North--East--Down inertial frame & --\\
+$I$ & Inertial reference frame & --\\
+$B$ & Vehicle body-fixed frame & --\\
+$K$ & Trajectory frame, aligned with ground-relative velocity & --\\
+$V$ & Kinematic velocity frame & --\\
+$S$ & Stability frame & --\\
+$W$ & Aerodynamic wind frame & --\\
+$C$ & Camera frame & --\\
+$\bm C_{A\rightarrow B}$ & Direction-cosine matrix transforming components from frame $A$ to frame $B$ & --\\
+
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Vehicle, geometry, and propulsion}}\\
+$m$ & Vehicle mass & kg\\
+$\bm J^B$ & Vehicle inertia tensor expressed in body axes & kg\,m$^2$\\
+$J_{xx},J_{yy},J_{zz}$ & Principal moments of inertia about the body axes & kg\,m$^2$\\
+$\bm r_{CG}$ & Center-of-gravity position vector & m\\
+$L_{\mathrm{body}},D_{\mathrm{body}}$ & Vehicle body length and diameter & m\\
+$b_{\mathrm{fin}}$ & Fin semispan & m\\
+$D_p$ & Propeller diameter & m\\
+$S_{\mathrm{ref}},L_{\mathrm{ref}}$ & Aerodynamic reference area and length & m$^2$, m\\
+$l_{i,p},l_{i,y}$ & Pitch-plane and yaw-plane lever arms of rotor $i$ & m\\
+$n_i$ & Rotational speed of rotor $i$; $n_{i,\mathrm{cmd}}$ and $n_{i,\mathrm{sat}}$ denote commanded and saturated speeds & rev/s\\
+$n_{i,\min},n_{i,\max}$ & Minimum and maximum rotor speeds & rev/s\\
+$C_{T,i},C_{Q,i}$ & Rotor thrust and torque coefficients & --\\
+$C_T,C_\tau$ & Thrust and reaction-torque coefficients used in the total-load model & --\\
+$T_i,T$ & Thrust from rotor $i$ and total propulsive thrust, respectively & N\\
+$Q_i$ & Magnitude of rotor reaction torque (distinct from body rate $Q$) & N\,m\\
+
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Motion, forces, and aerodynamic quantities}}\\
+$V$ & Ground-relative speed & m/s\\
+$V_a,V_{\mathrm{air}}$ & Air-relative speed (airspeed) & m/s\\
+$V_\infty$ & Freestream speed used in the CFD analysis & m/s\\
+$\bm w^N=[W_N,W_E,W_D]^{\mathsf T}$ & Wind velocity resolved in the NED frame & m/s\\
+$\alpha_a,\beta_a$ & Aerodynamic angle of attack and sideslip & rad\\
+$\alpha_k,\beta_k$ & Kinematic angle of attack and sideslip & rad\\
+$\alpha_t$ & Spatial angle of attack used in the rolling-moment model & rad\\
+$\gamma,\chi$ & Flight-path angle and heading angle & rad\\
+$\mu$ & Kinematic roll angle & rad\\
+$\Phi,\Theta,\Psi$ & Vehicle roll, pitch, and yaw Euler angles & rad\\
+$P,Q,R$ & Body-axis roll, pitch, and yaw angular rates; $Q$ also denotes the LQI state-weight matrix where that context applies & rad/s\\
+$A,Y,N$ & Axial, side, and normal aerodynamic-force components; & N\\
+$\widetilde L,\widetilde M,\widetilde N$ & Body-axis rolling, pitching, and yawing moments & N\,m\\
+$g$ & Gravitational acceleration & m/s$^2$\\
+$\rho$ & Air density & kg/m$^3$\\
+$\bar q$ & Dynamic pressure; $\bar q_{\mathrm{CFD}}$ denotes the CFD reference value & Pa\\
+$C_A,C_Y,C_N$ & Axial, side, and normal force coefficients & --\\
+$C_{\widetilde L},C_{\widetilde M},C_{\widetilde N}$ & Rolling-, pitching-, and yawing-moment coefficients & --\\
+$C_{j,\alpha},C_{j,\beta}$ & Aerodynamic coefficient derivatives with respect to angle of attack and sideslip & rad$^{-1}$\\
+$C_{\widetilde L,p},C_{\widetilde M,q},C_{\widetilde N,r}$ & Roll-, pitch-, and yaw-rate damping derivatives & --\\
+
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Guidance, sensing, and simulation}}\\
+$\lambda_\theta,\lambda_\psi$ & Vertical and horizontal camera look angles, respectively & rad\\
+$\sigma_\theta,\sigma_\psi$ & Reconstructed vertical and horizontal inertial LOS angles & rad\\
+$\phi_\sigma$ & Roll angle of the LOS reference frame & rad\\
+$N$ & Navigation constant in the proportional-navigation law & --\\
+$\bm P^I,\bm T^I$ & Interceptor and target positions in the inertial frame & m\\
+$\bm P_{\mathrm{REL}}^I$ & Target position relative to the interceptor, resolved in the inertial frame & m\\
+$e_{\min}$ & Minimum target--interceptor separation during a simulation run & m\\
+$t_f$ & Final time of a simulation run & s\\
+$T_{\mathrm{cam}}$ & Camera sample interval; at 30 frames/s, $T_{\mathrm{cam}}=1/30$ s & s\\
+$\tau_{\mathrm{cam}}$ & Fixed camera measurement latency & s\\
+$T_s$ & Discrete-time controller sampling interval & s\\
+$a_Y,a_Z$ & Prescribed target lateral and vertical accelerations & g\\
+
+\midrule
+\multicolumn{3}{@{}l}{\textbf{State-space model and LQI controller}}\\
+$\bm x,\bm u,\bm w^N$ & Vehicle state, rotor-speed input, and wind-disturbance vectors & --\\
+$\bm\theta$ & Vector of fixed physical and aerodynamic model parameters & --\\
+$A,B,D$ & State, input, and disturbance matrices of the linearized model & --\\
+$Q,R$ (LQI) & State and input weighting matrices in the LQI cost & --\\
+$\gamma_I,\chi_I,V_I$ & Integral states for flight-path, heading, and speed tracking errors & --\\
+$\gamma_{I^2},\chi_{I^2}$ & Second-level integrals of the flight-path and heading tracking errors & --\\
+
+\end{longtable}
+\normalsize
