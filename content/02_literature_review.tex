@@ -1,11 +1,136 @@
 \chapter{Literature Review and Technical Background}\label{chap:literature}
+
 \section{Quadrotor Dynamics and Modeling Approaches}
-\writerhint{Review suitable approaches to nonlinear quadrotor modeling and the role of aerodynamic coefficients. Compare sources and cite references; do not substitute unsupported claims for literature.}
+A quadrotor is commonly modeled as a rigid body whose translational and
+rotational motion is driven by the combined thrust and reaction torques of its
+rotors. The nonlinear equations follow from Newton--Euler mechanics, while the
+rotor forces and moments are related to the individual rotor speeds through
+propulsion models. Mahony, Kumar, and Corke survey the modeling and control of
+multirotor aerial vehicles, including the role of vehicle dynamics, state
+estimation, and feedback control~\cite{mahony_multirotor_2012}. Bouabdallah,
+Murrieri, and Siegwart develop and control an indoor micro-quadrotor, providing
+an example of a vehicle-specific dynamic model and controller design
+\cite{bouabdallah_indoor_quadrotor_2004}.
+
+The level of detail in a vehicle model depends on the intended analysis. A
+simplified model can represent each rotor by thrust and torque coefficients
+and can be sufficient for preliminary control design. A higher-fidelity model
+may additionally account for aerodynamic forces and moments, actuator
+constraints, and the dependence of aerodynamic loads on operating conditions.
+The latter details matter when assessing the response away from a nominal
+hover or trim condition. However, a detailed mathematical form does not by
+itself guarantee accuracy: the model remains dependent on the quality and
+coverage of its physical parameters and aerodynamic data.
+
+This thesis uses a rigid-body 6-DOF model with rotor thrust and reaction
+torque, together with aerodynamic loads parameterized from CFD data. The
+coefficient data used in the model are obtained from separate angle-of-attack
+and sideslip sweeps at one freestream speed. As a result, the model includes
+angle-dependent loads but does not characterize every combination of
+operating conditions or all rotational damping derivatives. This is an
+application-specific model for the simulations in this thesis, rather than a
+general aerodynamic model for quadrotors.
+
 \section{Strapdown Camera-Based Guidance}
-\writerhint{Define the sensing configuration, available measurements, and typical architecture of an image-feedback guidance loop. Identify assumptions relevant to the scope of this thesis.}
+In a strapdown sensing arrangement, the camera is fixed relative to the
+vehicle body. Its measurements therefore describe the target direction in
+camera coordinates, not directly in an inertial reference frame. Recovering an
+inertial line-of-sight (LOS) direction requires the camera look angles and the
+vehicle attitude to be combined through the appropriate camera-to-body and
+body-to-inertial transformations. The camera calibration and axis convention
+are consequently part of the measurement model, rather than details that can
+be omitted from the guidance loop.
+
+Image-based visual servoing literature similarly distinguishes image
+measurements from the vehicle's motion and world-coordinate state; the
+relationship between image features, camera motion, and control is discussed
+in the tutorial by Hutchinson, Hager, and Corke~\cite{hutchinson_visual_servo_1996}.
+In guidance applications, the available image information may be reduced to
+angular measurements of the target. A guidance law then uses these
+measurements, together with vehicle-state information, to construct commands
+for a lower-level flight controller. Proportional navigation (PN) is
+traditionally expressed in terms of LOS rate. When a strapdown seeker supplies
+look angles rather than LOS rate, rate estimation or an alternative
+formulation is required. Shneydor reviews PN and related pursuit guidance
+methods, including their kinematic basis~\cite{shneydor_missile_2011}.
+
+A further issue is that vehicle attitude changes affect the orientation of a
+strapdown camera. When camera measurements and attitude signals are processed
+with different delays, the LOS estimate can combine information associated
+with different times. Hong \emph{et al.} analyze delay-induced parasitic-loop
+effects for a strapdown seeker and discuss a model-matching approach to
+mitigate them~\cite{hong_study_2019}. Their work motivates explicitly
+considering the timing alignment of the image and attitude paths. In this
+thesis, the camera look angles are reconstructed into an inertial LOS using
+the vehicle attitude, and a matching delay is applied to the attitude path as
+described in Chapter~\ref{chap:guidance-control}.
+
 \section{Sampled Measurements and Sensor Latency}
-\writerhint{Survey how finite frame rate, zero-order-hold assumptions, and fixed measurement latency are represented in models. Keep the delay duration separate from the 1/30 s frame period.}
+A digital camera provides measurements at discrete acquisition times rather
+than continuously. A zero-order hold is a common representation of a sampled
+signal between updates: the most recent value is held until the next sample
+arrives. Digital-control texts distinguish this sampling and hold operation
+from other timing effects in a feedback loop~\cite{astrom_wittenmark_1997}.
+
+Measurement latency is a separate quantity. It is the time between the
+acquisition of a measurement and its availability to the controller. A fixed
+latency can be represented as a time shift of the measurement signal, whereas
+sample-and-hold behavior represents the finite update rate. The effects
+therefore should not be conflated: a camera's frame period does not, by
+itself, specify the processing or transport latency. Delay is especially
+relevant in feedback systems because commands are based on past measurements;
+for strapdown-seeker guidance, the associated timing effects are examined by
+Hong \emph{et al.}~\cite{hong_study_2019}.
+
+In the simulation developed here, the camera update rate is 30 frames per
+second, giving a nominal sample interval of $T_{\mathrm{cam}}=1/30$ s, or
+approximately 33.33 ms. A fixed measurement latency of
+$\tau_{\mathrm{cam}}=0.05$ s is modeled separately. The look-angle signal is
+delayed and then passed through a zero-order hold. These are the timing
+assumptions used in this study; variable latency, jitter, image-processing
+time variation, and missed frames are outside its scope.
+
 \section{Flight-Dynamics Control and LQI}
-\writerhint{Review the LQI concept and its role in the inner flight-dynamics control loop, including relevant linearization and discrete-time assumptions. Place any derivation specific to your actual design in Chapter~\ref{chap:lqi}.}
+Guidance and flight control serve related but distinct purposes in a nested
+architecture. The guidance law generates trajectory references from the
+relative target information, while the inner flight-dynamics controller
+regulates the vehicle so that its motion follows those references. This
+separation allows the guidance logic to operate on quantities such as desired
+heading and flight-path angle, while the inner controller acts through the
+vehicle's available control inputs.
+
+Linear quadratic regulation provides a systematic way to select feedback
+gains for a linear state-space model by minimizing a quadratic cost on states
+and control effort. Integral action can be added by augmenting the system with
+integrals of selected tracking errors; this produces an LQI controller and
+can remove steady-state tracking error for suitable systems and references.
+The underlying state-space, optimal-control, and integral-augmentation
+concepts are standard topics in feedback-control design
+\cite{franklin_feedback_2015}. Since the vehicle dynamics are nonlinear, a
+linear controller is generally designed around a selected trim condition.
+The resulting controller's performance should therefore be assessed in
+relation to the operating point and the range of maneuvers for which the
+linear approximation is adequate.
+
+For digital implementation, the continuous-time model must be represented in
+discrete time. With a zero-order hold, the input is assumed constant over each
+sampling interval; the discrete model depends on both the continuous-time
+plant and the selected sample interval~\cite{astrom_wittenmark_1997}. In this
+thesis, the nonlinear vehicle model is linearized about a level-flight
+operating point, augmented with integral states for the selected tracking
+variables, and discretized using a zero-order hold. The controller structure,
+operating point, weighting choices, and step-response results are presented
+in Chapter~\ref{chap:lqi}.
+
 \section{Research Gap and Positioning}
-\writerhint{Explain how your intended evaluation differs from or complements prior work. Support all comparative claims with actual sources.}
+The sources discussed above provide complementary foundations: multirotor
+modeling and control~\cite{mahony_multirotor_2012,bouabdallah_indoor_quadrotor_2004},
+image-based sensing and camera-motion relationships
+\cite{hutchinson_visual_servo_1996}, pursuit and PN guidance
+\cite{shneydor_missile_2011}, strapdown-seeker delay effects
+\cite{hong_study_2019}, and digital control and LQI design
+\cite{astrom_wittenmark_1997,franklin_feedback_2015}. This thesis brings
+these elements together in a simulation of a particular quadrotor model and
+strapdown-camera guidance architecture. It evaluates multiple engagement
+geometries, initial heading errors, and prescribed target maneuvers while
+representing camera sampling and a fixed measurement latency.

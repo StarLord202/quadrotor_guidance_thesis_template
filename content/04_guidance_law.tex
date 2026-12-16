@@ -1,14 +1,14 @@
 \chapter{Guidance-Control architecture}
 \label{chap:guidance-control}
 
-This chapter describes proposed guidance-control structure for terminal homing of a quadrotor interceptor.
+This chapter describes the proposed guidance and control architecture for the terminal homing of a quadrotor.
 
 \section{Guidance Problem Formulation}
 \label{sec:guidance_problem}
 
-The objective of guidance-control system is to keep interceptor on the collision course with a target. Guidance law uses available data of intercetor and target state and creates reference commands for the inner-loop flight controller. 
+The objective of the guidance and control system is to steer the vehicle toward an interception with a target. The guidance law uses the available information about the vehicle and target to generate reference commands for the inner-loop flight controller.
 
-In this work the modified PN law is used as guidance law and digital LQI controller is used as inner-loop flight controller.
+This work uses a modified proportional-navigation (PN) law for guidance and a digital LQI controller for inner-loop flight control.
 
 \section{Available Measurements and Guidance Signals}
 \label{sec:guidance_measurements}
@@ -17,8 +17,9 @@ In this work the modified PN law is used as guidance law and digital LQI control
 \label{sec:guidance_look_angles}
 
 The camera is rigidly mounted to the interceptor, so its look-angle
-measurements describe the target direction relative to the camera visual axis which in this case coincides with interceptor's body longtitudinal axis. The measured
-horizontal and vertical look angles are provisionally denoted by
+measurements describe the target direction relative to the camera's optical
+axis, which is assumed to coincide with the vehicle's longitudinal body axis.
+The measured horizontal and vertical look angles are denoted by
 \(\lambda_{\theta}\) and \(\lambda_{\psi}\), respectively, and collected into the vector
 \begin{equation}
   \bm\lambda_{\mathrm{cam}}(t)=
@@ -79,25 +80,36 @@ where \(\gamma_{\mathrm{cmd}}\) is the commanded flight-path angle and
 \section{Modified Proportional Navigation Guidance Law}
 \label{sec:modified_pn}
 
-As it already know proportional navigation (PN) guidance law requires los rate information to compute commanded accelerations. But strapdown camera does not provide los rate information. Only instantaneous look angles are available. There is a way to reconstruct los rate from look angles by differentiating them. But this approach suffers from measurement noise from strapdown camera. So in this work guidance law proposed in \cite{shneydor_missile_2011} is used. It is based on integral form of PN law. It allows to compute guidance commands directly from los angles and flight path angles without los rate information.
+The conventional proportional-navigation (PN) law requires the LOS rate to
+compute commanded accelerations. A strapdown camera, however, directly provides
+look angles rather than LOS rates. Although LOS rates can be estimated by
+differentiating the look angles, numerical differentiation can amplify
+measurement noise. This work therefore adopts the integral form of PN guidance
+described in \cite{shneydor_missile_2011}, which expresses guidance commands
+in terms of measured LOS angles and the initial flight-path angles without
+requiring explicit LOS-rate estimates.
 
-Here \eqref{eq:classic_pn_law} is the classical PN law command equation.
+Equation~\eqref{eq:classic_pn_law} gives the classical PN command equation.
 
  \begin{equation}
   \dot \gamma_{c} = N \dot \sigma
   \label{eq:classic_pn_law}
  \end{equation}
 
- It's equivalent integral form is given by \eqref{eq:integral_pn_law}.
+Its equivalent integral form is given by Equation~\eqref{eq:integral_pn_law}.
 
  \begin{equation}
  \int_{0}^{T} \dot \gamma_{c} dt = N \int_{0}^   {T} \dot \sigma dt
   \label{eq:integral_pn_law}
  \end{equation}
 
-The utility of this approach is the fact that now commands of guidance law could be expressed in terms of directly measured los angles and flight path angles. No differentiation of los angles is required. This approach is less sensitive to measurement noise and more suitable for strapdown camera measurements.
+This formulation expresses the guidance commands in terms of measured LOS
+angles and flight-path angles, without differentiating the LOS measurements.
+It therefore avoids the noise amplification associated with direct numerical
+differentiation.
 
-Finally \eqref{eq:integral_pn_command} provides us a way to create command for the inner loop flight controller.
+Equation~\eqref{eq:integral_pn_command} defines the resulting commands for
+the inner-loop flight controller.
 
   \begin{equation}
     \begin{aligned}
@@ -122,7 +134,8 @@ Its nominal acquisition interval is therefore
   \label{eq:guidance_camera_period}
 \end{equation}
 
-Hance it limits update rate of the digital control law because it executes only when new camera frame is available.
+The camera frame rate therefore limits the rate at which the digital guidance
+law can receive new image measurements.
 
 \subsection{Measurement Transport Delay}
 \label{sec:guidance_transport_delay}
@@ -165,9 +178,9 @@ that follows these references.
 \section{LOS reconstruction}
 \label{sec:guidance_assumptions}
 
-Following the approach of \cite{hong_study_2019}, reconstruct the inertial
-line-of-sight (LOS) direction from the measured camera look angles and
-interceptor attitude. 
+Following the approach of \cite{hong_study_2019}, the inertial line-of-sight
+(LOS) direction is reconstructed from the measured camera look angles and the
+vehicle attitude.
 
 \begin{equation}
   \mathbf{C}_{\sigma}^{n}(\sigma_{\theta}, \sigma_{\psi}) \mathbf{C}_{\lambda}^{\sigma}(\phi_{\sigma}) = \mathbf{C}_{b}^{n}(\Phi, \Theta, \Psi) \mathbf{C}_{\lambda}^{b}(\lambda_{\theta}, \lambda_{\psi})
@@ -216,9 +229,15 @@ Where $\mathbf{C}_{b}^{n}$ is defined as follows
     \end{bmatrix}}_{\mathbf{R}_x(\phi)}
 \end{equation}
 
-\subsection{Model matching to counter parasytic loop effects}
+\subsection{Model Matching to Mitigate Parasitic-Loop Effects}
 
-As shown in \cite{hong_study_2019} strapdown seeker delays measuremets create so called parasitic loop which degrade perfomance of guidance system. To counter those effects \cite{hong_study_2019} introduces matching model technique. In this setup this means inserting delay block to the attitude angles path that goes to LOS estimator block, with the delay equal to one that appears in the look angles path. This way the parasitic loop effects could be reduced. This approach is showh in Figure~\ref{fig:proposed_homing_loop}.
+As discussed in \cite{hong_study_2019}, measurement delays in a strapdown
+seeker can introduce parasitic-loop effects and degrade guidance performance.
+The model-matching technique described in that study is represented here by
+adding a delay to the attitude signals supplied to the LOS estimator. The
+attitude-signal delay is set equal to the delay in the camera look-angle path,
+so that both signal paths are time-aligned at the estimator. This
+implementation is illustrated in Figure~\ref{fig:proposed_homing_loop}.
 
 \begin{figure}[htbp]
   \centering

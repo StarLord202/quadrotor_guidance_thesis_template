@@ -18,9 +18,9 @@
 This chapter describes the development of the nonlinear mathematical model of
 an X-configuration quadrotor used in the subsequent flight-control and guidance
 simulations. The modeling procedure combines vehicle mass and geometric
-properties, an rotor propulsion model with characteristics obtained using APC prop data, aerodynamic characteristics
-obtained using computational fluid dynamics (CFD), and a six-degree-of-freedom
-(6-DOF) description of rigid-body motion.
+properties, a rotor propulsion model based on APC propeller data, aerodynamic
+characteristics obtained using computational fluid dynamics (CFD), and a
+six-degree-of-freedom (6-DOF) description of rigid-body motion.
 
 Two nonlinear dynamics implementations were developed in MATLAB/Simulink.
 The first uses independently written equations of motion. The second employs
@@ -44,9 +44,10 @@ directions according to the adopted rotor-rotation convention.
     specified for the investigated vehicle.}
     \label{fig:rotor_layout}
 \end{figure}
-The rotor
-positions are represented with two lever-arm measurements per rotor, referred
-to here as the \emph{pitch-plane} and \emph{yaw-plane} arms, they represent the distances from the center of gravity to the rotor in the pitch and yaw planes.
+The rotor positions are represented by two lever-arm measurements per rotor,
+referred to here as the \emph{pitch-plane} and \emph{yaw-plane} arms. They
+represent the distances from the center of gravity to each rotor in the pitch
+and yaw planes.
 
 \begin{table}[htbp]
 \centering
@@ -93,10 +94,10 @@ IV ($i=4$) & \textit{0.115} & \textit{0.125} \\
 \subsection{Modeling Assumptions}
 \label{sec:model_assumptions}
 
-The propulsion model uses rotor rotational speed as its input. Rotor-speed
-saturation is included, while motor dynamics and actuator response lag are
-neglected, gyroscopic effects due to rotor rotations are also neglected. Thus, each rotor is assumed to attain its requested speed
-instantaneously whenever the command is within the allowable range.
+The propulsion model uses rotor speed as its input and includes rotor-speed
+saturation. Motor dynamics, actuator-response lag, and gyroscopic effects due
+to rotor rotation are neglected. Each rotor is therefore assumed to attain its
+commanded speed instantaneously, subject to the allowable speed range.
 
 \section{Coordinate Frames and Transformations}
 \label{sec:coordinate_frames}
@@ -549,7 +550,10 @@ Q_i=C_{Q,i}\,\rho\,n_{i,\mathrm{sat}}^2 D_p^5.
 \end{equation}
 Here $C_{T,i}$ and $C_{Q,i}$ are the thrust and torque coefficients,
 respectively; $\rho$ is air density and $D_p$ is propeller diameter.
-To obtain thrust and torque coefficients real test data for APC prop was used. Linear interpolation was used to calculate those coefficients for reference speed of 90 m/s. 
+Performance data for the APC 10x10E propeller were obtained from APC Propellers'
+PER3 data file~\cite{apc_per3_10x10e}. Linear interpolation was used to
+estimate the thrust and torque coefficients at the reference airspeed of
+90 m/s.
 
 Rotor saturation is applied to individual speed commands:
 \begin{equation}
@@ -670,17 +674,20 @@ Pitch up + Yaw right & \textit{Trimmed angle of attack} & \textit{0.01(Nm) pitch
 \begin{figure}[htbp]
 \centering
     \includegraphics[width=0.85\textwidth]{figures/DynamicsComparePitchYawPosition.png}
-    \caption{Position "pitch + yaw" test case comparison of custom and 6-DoF model results}
+    \caption{Position response in the pitch-and-yaw test case: comparison between the custom and 6-DOF models.}
 \label{fig:verification_pitch_yaw_position}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
     \includegraphics[width=0.85\textwidth]{figures/DynamicsComparePitchYawAerodynamicsAngles.png}
-    \caption{Aerodynamic angles "pitch + yaw" test case comparison of custom and 6-DoF model results}
+    \caption{Aerodynamic angles in the pitch-and-yaw test case: comparison between the custom and 6-DOF models.}
 \label{fig:verification_pitch_yaw_angles}
 \end{figure}
 
-As we can see both models provide similar results, hance custom nonlinear 6-DoF equations of motion are valid.
+The two models produce similar results in the test cases shown. This
+agreement provides a consistency check for the custom nonlinear 6-DOF
+equations of motion; it does not, by itself, constitute validation against
+experimental data.
 
 % END OF CHAPTER 3

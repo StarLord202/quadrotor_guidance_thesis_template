@@ -9,8 +9,8 @@
 \label{sec:trajectory_force_equations}
 
 The translational equations of motion are formulated in the trajectory frame
-$K$, the transport theorem relates the inertial time derivative of velocity to its
-derivative in the rotating trajectory frame:
+$K$. The transport theorem relates the inertial time derivative of velocity to
+its derivative in the rotating trajectory frame:
 \begin{equation}
 \left(\frac{\mathrm{d}\bm V}{\mathrm{d}t}\right)_{I}^{K}
 =
@@ -58,7 +58,7 @@ Newton's second law therefore becomes
 \end{equation}
 
 The total external force comprises gravitational, aerodynamic, and propulsive
-contributions, these are
+contributions:
 \begin{align}
 \bm F_G^{K}
 &=m\bm C_I^{K}\begin{bmatrix}0\\0\\g\end{bmatrix},
@@ -87,7 +87,7 @@ Thus, Newton's second law in the trajectory frame is expressed as
 \subsubsection{Aerodynamic and Propulsive Forces}
 \label{sec:rigid_body_applied_forces}
 
-In the supplied model, the  aerodynamic forces projected onto body-axis are
+In the supplied model, the aerodynamic forces resolved along the body axes are
 represented by
 \begin{align}
 A&=\left(C_{A,0}+C_{A,\alpha^2}\alpha_a^2 + C_{A,\beta^2}\beta_a^2\right)

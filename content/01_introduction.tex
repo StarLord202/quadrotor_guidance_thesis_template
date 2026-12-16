@@ -1,17 +1,35 @@
 \chapter{Introduction}\label{chap:introduction}
+
 \section{Motivation and Problem Statement}
-\writerhint{Explain the problem addressed by a guidance system using a strapdown camera, focusing on finite image-update frequency and known measurement latency. State why those constraints matter for evaluating the modeled system.}
+Small unmanned aerial vehicles (UAVs) are increasingly used in applications that require autonomous navigation and precise motion control. A camera rigidly mounted to a vehicle provides visual measurements in the body-fixed frame rather than direct measurements of the target's inertial position or line-of-sight (LOS) rate. Consequently, a guidance system using a strapdown camera must combine camera look angles with vehicle attitude information to estimate the direction of the target and generate useful trajectory commands.
+
+This problem becomes more challenging when measurements are available only at discrete intervals and arrive with latency. In the system studied here, the camera operates at 30 frames per second, corresponding to a nominal sampling interval of approximately 33.33 ms, and the modeled measurement path has a fixed latency of 50 ms.
+
+The thesis investigates a simulation-based guidance and control architecture for a quadrotor equipped with a strapdown camera. The architecture combines a nonlinear six-degree-of-freedom (6-DOF) vehicle model, an image-based look-angle model, a modified proportional-navigation (PN) guidance law, and a digital linear quadratic integral (LQI) flight-dynamics controller. The central problem is to assess how the modeled camera sampling, fixed measurement latency, initial engagement geometry, initial heading errors, and target maneuvers affect simulated interception performance.
+
 \section{Research Aim and Objectives}
-\writerhint{Define the overall aim and measurable objectives: obtain aerodynamic data for a specific quadrotor, construct a 6-DOF dynamics model, implement it in Simulink, linearize and discretize it, design an LQI flight-dynamics regulator, evaluate the linear closed loop, and simulate the nonlinear camera-based guidance loop.}
+The aim of this research is to develop and evaluate, in simulation, a nonlinear strapdown-camera guidance and control architecture for a quadrotor under finite camera sampling and fixed measurement latency.
+
+The objectives are:
+\begin{enumerate}
+    \item to assemble aerodynamic and propulsion data and use them to parameterize a quadrotor model;
+    \item to formulate and implement the vehicle's nonlinear 6-DOF dynamics in MATLAB/Simulink, with consistent coordinate-frame transformations and aerodynamic loads;
+    \item to compare the custom dynamics implementation with an independent Aerospace Blockset 6DOF (Quaternion) implementation in representative test cases;
+    \item to linearize the dynamics about a level-flight operating point, discretize the model using a zero-order hold, and design an LQI controller for tracking flight-path and heading references;
+    \item to construct a strapdown-camera measurement model and integrate it with a modified PN guidance law and the inner-loop controller;
+    \item to simulate engagement cases with a 30 Hz camera, a fixed 50 ms measurement latency, different initial geometries and heading errors, and selected target maneuvers; and
+    \item to assess the resulting simulated interception outcomes and identify the principal limitations of the model and evaluation.
+\end{enumerate}
+
 \section{Scope, Assumptions, and Limitations}
-\writerhint{Specify modeled components, flight envelope, operating conditions, camera assumptions, single fixed delay, relevant control-update rates, and exclusions. Distinguish the 30 FPS measurement rate from latency.}
+The study is limited to numerical modeling and simulation. The vehicle is represented by a rigid-body 6-DOF model with four rotors in an X configuration. The aerodynamic model is parameterized using computational fluid dynamics (CFD) sweeps at a freestream speed of 90 m/s: angle of attack is varied from $-10^\circ$ to $+10^\circ$ at zero sideslip, and sideslip is varied from $0^\circ$ to $+10^\circ$ at zero angle of attack. Propulsion is represented using rotor thrust and reaction-torque relations, with rotor-speed saturation. Motor dynamics and actuator lag are neglected. The inner-loop controller is designed about a level-flight operating point at 90 m/s.
+
+The camera is assumed to be rigidly aligned with the vehicle, and its measurements are represented by target look angles. The nominal image update rate is 30 Hz ($T_{\mathrm{cam}}=1/30$ s); a separate fixed latency of $\tau_{\mathrm{cam}}=0.05$ s is applied to the look-angle measurements. The simulation assumes exact vehicle-state information for the guidance and control blocks, with no modeled state-estimation error or measurement noise. The rotor-command path is treated as having no delay. These assumptions isolate the effects of the modeled camera timing and engagement conditions, but they omit several effects present in a physical system.
+
 \section{Research Methodology}
-\writerhint{Describe the sequence of modeling, numerical implementation, controller design, and simulation-based assessment. Reference the methodology overview figure below after replacing it.}
-\begin{figure}[htbp]
-\centering
-\figureplaceholder{Research workflow: CFD $\rightarrow$ 6-DOF model $\rightarrow$ linearization/discretization $\rightarrow$ LQI $\rightarrow$ nonlinear guidance simulation $\rightarrow$ analysis.}
-\caption{Overview of the research workflow (placeholder).}
-\label{fig:research_workflow}
-\end{figure}
+The work follows a sequence from vehicle modeling to closed-loop evaluation. First, vehicle geometry, mass properties, rotor data, and CFD-derived aerodynamic characteristics are assembled. These data are used to formulate the nonlinear equations of motion and implement them in MATLAB/Simulink.
+
+Next, the nonlinear model is linearized at the selected level-flight operating point. A zero-order-hold discretization is used to obtain a discrete-time model, and an LQI regulator is designed to track flight-path and heading references. The camera model calculates target look angles from the relative target position and vehicle attitude; a fixed delay and 30 Hz sample-and-hold represent the measurement timing. The modified PN guidance law uses reconstructed inertial LOS information to generate trajectory references. These components are integrated with the nonlinear vehicle model and evaluated across the engagement geometries.
+
 \section{Thesis Organization}
-\writerhint{Summarize the purpose of each subsequent chapter after its contents have been finalized.}
+Chapter~\ref{chap:literature} reviews the technical background relevant to quadrotor modeling, strapdown-camera guidance, sampled measurements and latency, and LQI control. Chapter~\ref{chap:model} presents the vehicle configuration, coordinate frames, aerodynamic and propulsion models, nonlinear equations of motion, and model implementation and comparison. Chapter~\ref{chap:guidance-control} describes the modified PN guidance law, camera measurements, LOS reconstruction, and the treatment of measurement delay. Chapter~\ref{chap:lqi} develops the inner-loop LQI controller, including the operating point, linearization, discretization, weighting, and tracking response. Chapter~\ref{chap:homing} explains how the models are integrated and defines the camera timing and engagement scenarios. Chapter~\ref{chap:results} presents and discusses the simulation results. Chapter~\ref{chap:conclusions} summarizes the work, answers the research question within the study's limitations, and identifies directions for further investigation.

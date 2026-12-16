@@ -1,9 +1,46 @@
 \chapter{Conclusions and Future Work}\label{chap:conclusions}
+
 \section{Summary of Completed Work}
-\writerhint{Summarize what was actually designed, modeled, and implemented, following the objectives from Chapter~\ref{chap:introduction}.}
+This thesis developed and evaluated a simulation-based guidance and control architecture for a quadrotor using a strapdown camera. The work combined a nonlinear 6-DOF vehicle model with aerodynamic characteristics obtained from CFD sweeps and a rotor propulsion model. The equations were implemented in MATLAB/Simulink in a custom dynamics model and compared with an independent Aerospace Blockset 6DOF (Quaternion) model. The reported equilibrium and pitch/yaw response comparisons show similar behavior between the two implementations, providing a consistency check for the custom model in the cases examined.
+
+A digital LQI controller was designed about a level-flight operating point at 90 m/s. The nonlinear model was linearized at that point, discretized using a zero-order hold with a 30 Hz sample interval, and augmented with integral states for reference tracking. The reported unit-step response reaches the commanded flight-path and heading angles within approximately 2 s, without visible overshoot or oscillation in the plotted response.
+
+The outer guidance loop combines camera-derived target look angles, vehicle attitude, LOS reconstruction, and a modified PN law to generate flight-path and heading commands. In the nonlinear engagement simulations, camera measurements were updated at 30 Hz and subjected to a fixed 50 ms latency. Engagements covered tail-chase, side, and head-on geometries, with selected initial heading errors and target accelerations. Interception was assessed from the minimum separation, using a threshold of 4 m.
+
 \section{Main Findings}
-\writerhint{Answer the research question directly with evidence from Chapter~\ref{chap:results}. Do not insert hypothetical findings.}
+The research question was how the modeled strapdown-camera guidance architecture performs under finite sampling, fixed measurement latency, and variations in engagement conditions. Within the tested simulation cases, the results indicate that interception performance depends strongly on initial geometry, initial heading error, and target maneuvering; therefore, performance cannot be characterized by a single outcome independent of scenario.
+
+For non-maneuvering targets, tail-chase cases with zero initial heading error achieved interception across the tested combinations of initial LOS angles. Introducing heading errors reduced the number of successful cases. The tail-chase mode was the most robust of the three engagement modes to the tested heading errors: only two initial LOS-angle combinations that had previously been successful failed after errors were introduced. Side engagements were less robust than tail-chase engagements, while head-on engagements were the most sensitive; in the reported worst head-on case, only two initial LOS-angle combinations achieved interception after heading errors were introduced. These comparisons describe the specific tested scenario matrix and should not be generalized beyond it.
+
+Target maneuvering had a substantial effect on the simulated outcomes. In the worst tested maneuver cases, tail-chase and side engagements failed to intercept, whereas some head-on cases still achieved interception. The findings thus identify target maneuvering and engagement geometry as important factors in this model.
+
 \section{Study Limitations}
-\writerhint{State critical limitations and how they affect interpretation.}
+The conclusions are limited by the simulation assumptions and the scope of the tested cases. The aerodynamic model uses independent angle-of-attack and sideslip sweeps at a single freestream speed, so combined-angle effects and several rotational damping derivatives are not fully characterized. The propulsion model neglects motor dynamics and actuator lag. The guidance and control simulation assumes exact vehicle-state information, omits measurement noise and state-estimation errors, and includes no delay in the rotor-command path. The camera timing is represented by a fixed 30 Hz update rate and a fixed 50 ms latency rather than variable, jittered, or image-processing-dependent timing.
+
+The LQI controller is designed around one level-flight operating point, and the engagement results are drawn from the finite set of initial conditions and target maneuvers defined in Chapter~\ref{chap:homing}. The comparison between dynamics implementations is a consistency check rather than validation against experimental flight data or a high-fidelity external reference. Finally, the reported results do not include a systematic comparison across multiple camera rates and latency values, so the specific effect of these timing constraints remains to be quantified.
+
 \section{Directions for Future Work}
-\writerhint{Identify suitable extensions supported by your findings, for example more realistic timing assumptions or model verification, if relevant to the actual final study.}
+Several extensions could strengthen and broaden the scope of the present
+study. First, the aerodynamic model could be refined using additional CFD
+simulations or experimental data covering a wider range of airspeeds,
+combined angles of attack and sideslip, and body angular rates.
+The resulting model should also be validated against independent
+experimental or flight-test data. Furthermore, incorporating motor and
+actuator dynamics, command limitations, and realistic camera processing
+and communication delays would improve the fidelity of the simulation
+environment.
+
+Further investigations should examine the individual and combined effects
+of camera frame rate and measurement latency on system performance,
+including time-varying latency and timing jitter. Additionally, sensor
+noise and state-estimation errors should be incorporated to account for
+the limitations of real-world measurement systems.
+
+Future research could also explore alternative guidance and control
+architectures, including approaches incorporating time-to-go estimation
+based on external or onboard measurements. Another promising direction
+is the investigation of modern integrated guidance and control (IGC)
+techniques as an alternative to the conventional architecture in which
+the guidance and flight control subsystems are designed separately.
+A comparative evaluation of these architectures could provide further
+insight into their respective advantages, limitations, and applicability.

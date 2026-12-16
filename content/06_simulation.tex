@@ -1,12 +1,15 @@
 \chapter{Nonlinear Strapdown Camera Guidance Simulation}\label{chap:homing}
 \section{Simulation Architecture and Signal Flow}
 \label{sec:homing_architecture}
-This chapter describes how the models and algorithms developed in the previous chapters are combined to simulate the guidance process. The complete simulation, shown in Figure~\ref{fig:simulation_architecture}, consists of three main blocks:
+This chapter describes how the models and algorithms developed in the previous
+chapters are combined to simulate the guidance process. The complete
+simulation, shown in Figure~\ref{fig:simulation_architecture}, consists of
+three main blocks:
 
 \begin{itemize}
-    \item \textbf{Nonlinear dynamics model.} The model developed in Chapter~\ref{chap:model}, which propagates the states of the interceptor. It is assumed that all states are known exactly, without noise or delay.
-    \item \textbf{LOS reconstruction and guidance--control block.} The core of the guidance system. It receives the target measurements from the seeker and the current states of the interceptor dynamics, and produces the rotor commands that are supplied directly to the dynamics model. It is assumed that there is no delay in the rotor command path.
-    \item \textbf{Seeker block.} Simulates how the target appears in a real camera mounted on the body of the interceptor. It takes the inertial positions of the interceptor and the target, and outputs the look angles of the target as seen by the strapdown camera. This is the place where measurement delay enters, because outputs of this block are delayed by $\tau_{\mathrm{cam}}$ seconds.
+    \item \textbf{Nonlinear dynamics model.} The model developed in Chapter~\ref{chap:model} propagates the interceptor states. All states are assumed to be known exactly, without noise or delay.
+    \item \textbf{LOS reconstruction and guidance--control block.} This block receives seeker measurements and the current interceptor states, then generates rotor commands for the dynamics model. The rotor-command path is assumed to have no delay.
+    \item \textbf{Seeker block.} This block models the target as observed by a body-mounted strapdown camera. It uses the inertial positions of the interceptor and target to calculate the target look angles. Measurement latency is represented by delaying the block's output by $\tau_{\mathrm{cam}}$ seconds.
 \end{itemize}
 
 \begin{figure}[htbp]
@@ -22,24 +25,33 @@ This chapter describes how the models and algorithms developed in the previous c
 
 \subsection{Camera Mount and Reference Frames}
 
-Camera is mounted with its optical $Z_{c}$ axis aligned with interceptor's body longtitidinal $X$ axis. Look angles are measured from coodrinates of target in so-called image frame which follows $OpenCV$ axis convention which is shown in Figure~\ref{fig:openCV_image_frame}
+The camera is mounted with its optical $Z_c$ axis aligned with the
+interceptor's longitudinal body $X$ axis. Look angles are calculated from the
+target coordinates in the image frame, which follows the OpenCV axis
+convention shown in Figure~\ref{fig:openCV_image_frame}.
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.9\textwidth]{figures/OpenCV_image_frame.png}
-    \caption{Image Frame axis layout}
+    \caption{Image-frame axis convention.}
     \label{fig:openCV_image_frame}
 \end{figure}
 
 \subsection{Measurement Generation}
-Seeker block receives interceptor position in $NED$ frame $P^{I}$ = $(X_{p}^{i}, Y_{p}^{i}, Z_{p}^{i})$ and target position in $NED$ frame $T^{I}$ = $(X_{t}^{i}, Y_{t}^{i}, Z_{t}^{i})$. Next it computes relative target position in  $NED$ frame via Equation~\ref{eq:relative_pos}
+The seeker block receives the interceptor position $P^I=(X_p^i,Y_p^i,Z_p^i)$
+and target position $T^I=(X_t^i,Y_t^i,Z_t^i)$ in the NED frame. It then
+calculates the target's relative position in NED coordinates using
+Equation~\eqref{eq:relative_pos}.
 
 \begin{equation}
     \label{eq:relative_pos}
     P_{REL}^{I} = T^{I} - P^{I}
 \end{equation}
 
-This is LOS vector from interceptor to target in inertial frame, to resolve look angles we need to rotate it into interceptor's body frame (Equation~\ref{eq:rel_in_body}), and then into camera frame (Equation~\ref{eq:rel_in_cam}).
+This vector is the LOS from the interceptor to the target, expressed in the
+inertial frame. To calculate the look angles, it is transformed first into
+the interceptor body frame (Equation~\eqref{eq:rel_in_body}) and then into
+the camera frame (Equation~\eqref{eq:rel_in_cam}).
 
 \begin{equation}
     \label{eq:rel_in_body}
@@ -57,7 +69,8 @@ This is LOS vector from interceptor to target in inertial frame, to resolve look
     \cdot P_{REL}^{B}
 \end{equation}
 
-Finally look angles formulas provided with Equation~\ref{eq:look_angles}.
+The camera look angles are then calculated using
+Equation~\eqref{eq:look_angles}.
 
 \begin{equation}
     \label{eq:look_angles}
@@ -68,9 +81,14 @@ Finally look angles formulas provided with Equation~\ref{eq:look_angles}.
 \end{equation}
 
 \section{Frame-Rate Constraint and Fixed Measurement Latency}\label{sec:measurement_delay}
-To simulate a digital camera, typical values for a USB thermal camera were used: the frame rate $1/T_{\mathrm{cam}}$ and the delay $\tau_{\mathrm{cam}}$.
+The digital-camera model uses a nominal frame rate of $1/T_{\mathrm{cam}}$
+and a fixed measurement latency of $\tau_{\mathrm{cam}}$.
 
-To simulate the delayed measurements, the look angles defined in Equation~\ref{eq:look_angles} are passed through the \emph{Simulink Transport Delay block}. To simulate the given frame rate, the delayed measurements are then passed through the \emph{Zero-Order Hold block}. The complete signal path is shown in Figure~\ref{fig:cam_model}.
+To model measurement latency, the look angles from
+Equation~\eqref{eq:look_angles} are passed through a Simulink
+\emph{Transport Delay} block. The delayed measurements are then passed through
+a \emph{Zero-Order Hold} block to represent the camera frame rate. The signal
+path is shown in Figure~\ref{fig:cam_model}.
 
 \begin{equation}
 T_{\mathrm{cam}} = \frac{1}{30}\,\mathrm{s}, \qquad
@@ -89,7 +107,11 @@ T_{\mathrm{cam}} = \frac{1}{30}\,\mathrm{s}, \qquad
 \FloatBarrier
 
 \section{Integration with the Nonlinear 6-DOF Plant}\label{sec:nonlinear_integration}
-As far as we proceed we have defined nonlinear dynamics model, LQI reference tracking regulator, strapdown measurement seeker model and Guidance Law. Back in the Chapter~\ref{chap:guidance-control} we have stated that in order to reduce parasitic effects from seeker delayes measurement model matching technique should be introduced to attitude measurements before LOS reconstruction is conducted. Figure~\ref{fig:model-matching-simulink} shows how this is done in the simulation environment.
+The nonlinear dynamics model, LQI reference-tracking controller, strapdown
+seeker model, and guidance law have now been defined. As discussed in
+Chapter~\ref{chap:guidance-control}, the model-matching technique applies a
+matching delay to the attitude measurements before LOS reconstruction to
+mitigate parasitic effects associated with the seeker delay. Figure~\ref{fig:model-matching-simulink} shows this implementation in the simulation.
 
 \begin{figure}[htbp]
     \centering
@@ -98,7 +120,7 @@ As far as we proceed we have defined nonlinear dynamics model, LQI reference tra
     \label{fig:model-matching-simulink}
 \end{figure}
 
-Where Match $Angle$ block shown in Figure ~\ref{fig:delay-matching-block}
+The \emph{Match Angle} block is shown in Figure~\ref{fig:delay-matching-block}.
 
 \begin{figure}[htbp]
     \centering
@@ -107,42 +129,53 @@ Where Match $Angle$ block shown in Figure ~\ref{fig:delay-matching-block}
     \label{fig:delay-matching-block}
 \end{figure}
 
-This ends simulation setup and integration and we are free to move to defining similation scenarios.
+This completes the simulation setup and integration. The following section
+defines the simulated scenarios.
 
 \FloatBarrier
 
 \section{Simulation Scenarios and Initial Conditions}
-Now after we have defined how all block are tied together into one simulation environment it is time to define experiments to evaluate guidance system perfomance.
+With the simulation components integrated, the experiments used to evaluate
+the guidance system are defined below.
 
 \paragraph{Simulation scenario setup}
-All simulation scenarios share same set of rules and initial conditions which is: 
+All simulation scenarios use the following common assumptions and initial
+conditions:
 \begin{itemize}
-    \item Initial relative target - interceptor range is 1000 meters
-    \item Camera delay is fixed and known
-    \item Target velocity is 70 m/s
-    \item Pursuer initial velocity is 90 m/s
-    \item Simulation stops as soon as magnitude of relative target - interceptor range stops decreasing
-    \item Navigation constant $N$ is set to 3 if not stated otherwise
+    \item The initial target--interceptor range is 1000 m.
+    \item The camera latency is fixed and known.
+    \item The target speed is 70 m/s.
+    \item The initial pursuer speed is 90 m/s.
+    \item The simulation stops when the target--interceptor range ceases to decrease.
+    \item Unless otherwise stated, the navigation constant is $N=3$.
 \end{itemize}
 
 \paragraph{Collision course}
-Before proceeding with initial condition we firstly define, what it means to be on collision course. As shown in Figure~\ref{fig:collision_course} collision can be described with triangle that relate target velocity resolved in inertial frame, pursuer velocity resolved in inertial frame and LOS vector resolved in inertial frame. Given initial LOS vector and initial target velocity vector we can specify pursuer initial velocity vector that lies on collision course. Because magnitude of pursuer velocity is bounded to be 90 m/s this initial velocity vector is parametrized with it's heading and flight path angles. 
+Before specifying the initial conditions, it is useful to define a collision
+course. As illustrated in Figure~\ref{fig:collision_course}, the collision
+triangle relates the target velocity, pursuer velocity, and LOS vector, all
+expressed in the inertial frame. Given the initial LOS and target velocity,
+the pursuer's initial velocity can be selected to lie on a collision course.
+Because the pursuer speed is fixed at 90 m/s, its initial velocity direction
+is parameterized by its heading and flight-path angles.
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.9\textwidth]{figures/3d_collision_triangle.png}
-    \caption{Collision triangle definition}
+    \caption{Definition of the collision triangle.}
     \label{fig:collision_course}
 \end{figure}
 
 
 \paragraph{Initial heading error}
-For non-maneuring target it is proposed to simulate engagement when interceptor is initially on collision course and when it initially disturbed from collision course by horizontal and vertical heading errors.
+For a non-maneuvering target, engagements are simulated both with the
+interceptor initially on a collision course and with prescribed horizontal
+and vertical heading errors that displace it from that course.
 
-\subsection{Non maneuring target}
+\subsection{Non-Maneuvering Target}
 \label{sec:non_maneur_simulation_scenarios}
 
-For non-maneuring target we define initial conditions into three engagement modes:
+For non-maneuvering targets, three engagement modes are considered:
 
 \begin{itemize}
     \item Tail Chase engagement
@@ -150,18 +183,18 @@ For non-maneuring target we define initial conditions into three engagement mode
     \item Head-On engagement
 \end{itemize}
 
-They differ only in initial LOS azimuth angle and in range of initial LOS elevation angles.
-
-For each ot this mode initial headings errors are varied according to Table ~\ref{tab:scenario_matrix}
+The modes differ in their initial LOS azimuth and the range of initial LOS
+elevation angles. For each mode, the initial heading errors are varied as
+listed in Table~\ref{tab:scenario_matrix}.
 
 \begin{table}[htbp]
     \centering
-    \caption{Simulation scenarious}
+    \caption{Simulation scenarios}
     \label{tab:scenario_matrix}
     \small
     \begin{tabularx}{\textwidth}{@{}c X X@{}}
         \toprule
-        No. & Azimuthal heading error & Elevational heading error \\
+        No. & Horizontal heading error & Vertical heading error \\
         \midrule
         1 & $0^\circ$   & $0^\circ$   \\
         2 & $15^\circ$  & $0^\circ$   \\
@@ -177,33 +210,42 @@ For each ot this mode initial headings errors are varied according to Table ~\re
 \subsubsection{Tail-Chase}
 \label{sec:tail-chase}
 
-The initial LOS azimuth and elevation are each varied over
-$\{0^\circ, 15^\circ, 30^\circ, 45^\circ, 60^\circ\}$ in every case, giving 25 engagement
-geometries per case. The cases differ in the initial heading error, as listed in
+For each case, the initial LOS azimuth and elevation are independently varied
+over $\{0^\circ,15^\circ,30^\circ,45^\circ,60^\circ\}$, giving 25 engagement
+geometries. The cases differ in their initial heading errors, as listed in
 Table~\ref{tab:scenario_matrix}.
 
 
 \subsubsection{Side engagement}
 \label{sec:side-engagement}
 
-Initial LOS azimuth is varied over $\{75^\circ, 90^\circ, 105^\circ, 120^\circ, 135^\circ\}$, LOS elevation variation stays the same as defined in Sectoin~\ref{sec:tail-chase}
+The initial LOS azimuth is varied over $\{75^\circ,90^\circ,105^\circ,120^\circ,135^\circ\}$. The LOS elevation values are the same as those defined in Section~\ref{sec:tail-chase}.
 
-\subsubsection{Head on engagement}
+\subsubsection{Head-On Engagement}
 \label{sec:head-engagement}
-For head on engagement LOS elevation angles $> 15^\circ$ failed to intercept target in every test scenario, hance it is proposed to simulate narrower set of initial values.
-Initial LOS azimuth is varied over $\{140^\circ, 150^\circ, 160^\circ, 170^\circ, 180^\circ\}$, Initial LOS elevation is varied over $\{0^\circ, 5^\circ, 10^\circ, 15^\circ\}$
+In preliminary head-on simulations, LOS elevation angles greater than
+$15^\circ$ did not result in interception in any tested scenario. The head-on
+study therefore uses a narrower range of initial elevations. The initial LOS
+azimuth is varied over $\{140^\circ,150^\circ,160^\circ,170^\circ,180^\circ\}$,
+and the initial LOS elevation over $\{0^\circ,5^\circ,10^\circ,15^\circ\}$.
 
-\subsection{Maneuring target}
+\subsection{Maneuvering Target}
 
-\paragraph{Simulation scenario setup}
-The process is mostly the same as in Section~\ref{sec:non_maneur_simulation_scenarios}
-With only difference being that here it is assumed that interceptor is initially on collision course hance initial heading errors are $0^\circ$. But now target excites maneurs in different planes.
+\paragraph{Maneuvering-Target Scenario Setup}
+The setup follows Section~\ref{sec:non_maneur_simulation_scenarios}, with
+one difference: the interceptor is initially on a collision course, so the
+initial heading errors are set to $0^\circ$. The target is then assigned
+maneuvers in different planes.
 
 
-\subsubsection{Conditions description}
+\subsubsection{Maneuver Conditions}
 \label{sec:maneur-conditions}
 
-Initial LOS angles are the same for each case {Tail-Chase, Side engagement, Head-On engagement} as in Section~\ref{sec:non_maneur_simulation_scenarios}. For each of this scenario target maneurs described in Table~\ref{tab:maneuver_scenario_matrix} are simulated. Target starts to excite maneur when time to go is $\leq 15s$.
+The initial LOS angles for the tail-chase, side, and head-on cases are the
+same as those in Section~\ref{sec:non_maneur_simulation_scenarios}. For each
+engagement geometry, the target maneuvers listed in
+Table~\ref{tab:maneuver_scenario_matrix} are simulated. The target begins its
+maneuver when the time-to-go is at most 15 s.
 
 \begin{table}[htbp]
     \centering
@@ -212,7 +254,7 @@ Initial LOS angles are the same for each case {Tail-Chase, Side engagement, Head
     \small
     \begin{tabularx}{\textwidth}{@{}c X X@{}}
         \toprule
-        No. & $a_Y$, g & $a_Z$, g \\
+        No. & Lateral acceleration, $a_Y$ (g) & Vertical acceleration, $a_Z$ (g) \\
         \midrule
         1 & $3$  & $0$  \\
         2 & $-3$ & $0$  \\
