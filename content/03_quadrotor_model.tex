@@ -53,24 +53,21 @@ to here as the \emph{pitch-plane} and \emph{yaw-plane} arms, they represent the 
 \caption{Physical and geometric parameters of the investigated quadrotor.}
 \label{tab:quadrotor_parameters}
 \small
-\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\begin{tabularx}{\textwidth}{@{}l l l X@{}}
 \toprule
-Quantity & Symbol & Value or definition \\
+Quantity & Symbol & Value & Units\\
 \midrule
-Vehicle mass & $m$ & \textit{TBD}\ ($\mathrm{kg}$) \\
-Center-of-gravity location & $\bm{r}_{CG}$ & \textit{TBD}\ ($\mathrm{m}$) \\
-Inertia tensor at CG & $\bm{J}_{CG}$ & \textit{TBD}\ ($\mathrm{kg\,m^2}$) \\
-Longitudinal inertia & $J_{xx}$ & \textit{TBD}\ ($\mathrm{kg\,m^2}$) \\
-Lateral inertia & $J_{yy}$ & \textit{TBD}\ ($\mathrm{kg\,m^2}$) \\
-Vertical inertia & $J_{zz}$ & \textit{TBD}\ ($\mathrm{kg\,m^2}$) \\
-Products of inertia & $J_{xy},J_{xz},J_{yz}$ & \textit{TBD}\ ($\mathrm{kg\,m^2}$) \\
-Overall length & $L_{\mathrm{body}}$ & \textit{TBD}\ ($\mathrm{m}$) \\
-Overall width & $W_{\mathrm{body}}$ & \textit{TBD}\ ($\mathrm{m}$) \\
-Overall height & $H_{\mathrm{body}}$ & \textit{TBD}\ ($\mathrm{m}$) \\
-Body diameter & $D_{\mathrm{body}}$ & \textit{TBD}\ ($\mathrm{m}$) \\
-Propeller diameter & $D_p$ & \textit{TBD}\ ($\mathrm{m}$) \\
-Reference area & $S_{\mathrm{ref}}$ & \textit{TBD}\ ($\mathrm{m^2}$) \\
-Reference length & $L_{\mathrm{ref}}$ & \textit{TBD}\ ($\mathrm{m}$) \\
+Vehicle mass & $m$ & \textit{2.8}\ & $\mathrm{kg}$ \\
+Center-of-gravity location & $\bm{r}_{CG}$ & \textit{0.160}\ & $\mathrm{m}$ \\
+Longitudinal inertia & $J_{xx}$ & \textit{0.020}\ & $\mathrm{kg\,m^2}$ \\
+Lateral inertia & $J_{yy}$ & \textit{0.037}\ & $\mathrm{kg\,m^2}$ \\
+Vertical inertia & $J_{zz}$ & \textit{0.038}\ & $\mathrm{kg\,m^2}$ \\
+Body length & $L_{\mathrm{body}}$ & \textit{0.4286}\ & $\mathrm{m}$ \\
+Body diameter & $D_{\mathrm{body}}$ & \textit{0.125}\ & $\mathrm{m}$ \\
+Fin semispan & $b_{\mathrm{fin}}$ & \textit{0.0825}\ & $\mathrm{m}$ \\
+Propeller diameter & $D_p$ & \textit{0.254}\ & $\mathrm{m}$ \\
+Reference area & $S_{\mathrm{ref}}$ & \textit{0.0122}\ & $\mathrm{m^2}$ \\
+Reference length & $L_{\mathrm{ref}}$ & \textit{0.125}\ & $\mathrm{m}$ \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -84,17 +81,14 @@ Reference length & $L_{\mathrm{ref}}$ & \textit{TBD}\ ($\mathrm{m}$) \\
 \toprule
 Rotor & Pitch-plane arm, $l_{i,p}$ ($\mathrm{m}$) & Yaw-plane arm, $l_{i,y}$ ($\mathrm{m}$) \\
 \midrule
-I ($i=1$) & \textit{TBD} & \textit{TBD} \\
-II ($i=2$) & \textit{TBD} & \textit{TBD} \\
-III ($i=3$) & \textit{TBD} & \textit{TBD} \\
-IV ($i=4$) & \textit{TBD} & \textit{TBD} \\
+I ($i=1$) & \textit{0.115} & \textit{0.125} \\
+II ($i=2$) & \textit{0.115} & \textit{0.125} \\
+III ($i=3$) & \textit{0.115} & \textit{0.125} \\
+IV ($i=4$) & \textit{0.115} & \textit{0.125} \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-% TODO: State explicitly whether l_{i,p} and l_{i,y} are signed projections,
-% absolute distances to planes, or another construction; then specify the
-% coordinate directions used in the torque-mapping equations.
 
 \subsection{Modeling Assumptions}
 \label{sec:model_assumptions}
@@ -421,12 +415,12 @@ quantities are expressed in radians.
 \toprule
 Coefficient & Baseline & AoA dependence & Sideslip dependence \\
 \midrule
-$C_A$ & $C_{A,0}$: TBD & $C_{A,\alpha^2}$: TBD & $C_{A,\beta^2}$: TBD \\
-$C_Y$ & $C_{Y,0}$: TBD & $C_{Y,\alpha}$: TBD & $C_{Y,\beta}$: TBD \\
-$C_N$ & $C_{N,0}$: TBD & $C_{N,\alpha}$: TBD & $C_{N,\beta}$: TBD \\
-$C_{\widetilde L}$ & $C_{\widetilde L,0}$: TBD & $C_{\widetilde L,\alpha}$: TBD & $C_{\widetilde L,\beta}$: TBD \\
-$C_{\widetilde M}$ & $C_{\widetilde M,0}$: TBD & $C_{\widetilde M,\alpha}$: TBD & $C_{\widetilde M,\beta}$: TBD \\
-$C_{\widetilde N}$ & $C_{\widetilde N,0}$: TBD & $C_{\widetilde N,\alpha}$: TBD & $C_{\widetilde N,\beta}$: TBD \\
+$C_A$ & $C_{A,0}$: 0.173 & $C_{A,\alpha^2}$: -3.56 & $C_{A,\beta^2}$: 3.35 \\
+$C_Y$ & $C_{Y,0}$: 0.0 & $C_{Y,\alpha}$: 0.0 & $C_{Y,\beta}$: -7.8 \\
+$C_N$ & $C_{N,0}$: 0.0 & $C_{N,\alpha}$: 8.2 & $C_{N,\beta}$: 0.0 \\
+$C_{\widetilde L}$ & $C_{\widetilde L,0}$: 0.0 & $C_{\widetilde L,\alpha}$: 0.0 & $C_{\widetilde L,\beta}$: 0.0 \\
+$C_{\widetilde M}$ & $C_{\widetilde M,0}$: 0.0 & $C_{\widetilde M,\alpha}$: -1.13 & $C_{\widetilde M,\beta}$: 0.0 \\
+$C_{\widetilde N}$ & $C_{\widetilde N,0}$: 0.0 & $C_{\widetilde N,\alpha}$: 0.0 & $C_{\widetilde N,\beta}$: 1.15 \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -576,10 +570,10 @@ dynamics and lag are neglected.
 \toprule
 Parameter & Rotor I & Rotor II & Rotor III & Rotor IV \\
 \midrule
-$C_{T,i}$ & \textit{TBD} & \textit{TBD} & \textit{TBD} & \textit{TBD} \\
-$C_{Q,i}$ & \textit{TBD} & \textit{TBD} & \textit{TBD} & \textit{TBD} \\
-$n_{i,\min}$ (rps) & \textit{TBD} & \textit{TBD} & \textit{TBD} & \textit{TBD} \\
-$n_{i,\max}$ (rps) & \textit{TBD} & \textit{TBD} & \textit{TBD} & \textit{TBD} \\
+$C_{T,i}$ & \textit{0.0056} & \textit{0.0056} & \textit{0.0056} & \textit{0.0056} \\
+$C_{Q,i}$ & \textit{0.0023} & \textit{0.0023} & \textit{0.0023} & \textit{0.0023} \\
+$n_{i,\min}$ (rps) & \textit{0} & \textit{0} & \textit{0} & \textit{0} \\
+$n_{i,\max}$ (rps) & \textit{500} & \textit{500} & \textit{500} & \textit{500} \\
 \bottomrule
 \end{tabularx}
 \end{table}

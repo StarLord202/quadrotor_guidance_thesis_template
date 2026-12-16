@@ -125,20 +125,20 @@ Gains for Q and R matrices have been defined using Bryson's rule. The rule state
         \toprule
         State & Maximum acceptable value \\
         \midrule
-        $V$      & 1000 \\
-        $\gamma$      & 1000 \\
-        $\chi$      & 1000 \\
+        $V$      & 1 \\
+        $\gamma$      & 0.001 \\
+        $\chi$      & 0.001 \\
         $\alpha_{k}$ & 0.1  \\
         $\beta_{k}$  & 0.1  \\
-        $\mu$      & 100  \\
-        $P$      & 100  \\
-        $Q$      & 100  \\
-        $R$      & 10   \\
-        $V_{I}$      & 10   \\
-        $\gamma_{I}$      & 10   \\
-        $\chi_{I}$      & 10   \\
-        $\gamma_{I^2}$      & 10   \\
-        $\chi_{I^2}$      & 10   \\
+        $\mu$      & 0.1  \\
+        $P$      & 0.001  \\
+        $Q$      & 0.001  \\
+        $R$      & 0.001   \\
+        $V_{I}$      & 1   \\
+        $\gamma_{I}$      & 1   \\
+        $\chi_{I}$      & 1   \\
+        $\gamma_{I^2}$      & 1   \\
+        $\chi_{I^2}$      & 1   \\
         \bottomrule
     \end{tabularx}
 \end{table}
@@ -171,5 +171,16 @@ Final weightning matrices provided as:
 
 
 
-\section{Perfomance analysis}
-\label{sec:lqi_perfomance}
+\section{Performance analysis}
+\label{sec:lqi_performance}
+
+We test proposed LQI on simultaneous unit step inputs for $\gamma_{ref}$ and $\chi_{ref}$. Results are shown in Figure~\ref{fig:LQI_UNIT_STEP}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/LQI_STEP_GAMMA_CHI.png}
+\caption{Unit step graph}
+\label{fig:LQI_UNIT_STEP}
+\end{figure}
+
+As can be seen, the proposed LQI has no overshoot, no oscillations and achieves target $\gamma_{ref}$ and $\chi_{ref}$ within 2 seconds.
